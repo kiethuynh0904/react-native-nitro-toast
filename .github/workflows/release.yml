@@ -5,12 +5,24 @@ on:
     tags:
       - 'v*.*.*' # Runs only when a tag like v1.2.3 is pushed
 
+permissions:
+  contents: read
+  id-token: write # npm trusted publishing (OIDC)
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      # Trusted publishing needs Node 22.14+ and npm 11.5.1+.
+      - name: Use Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
 
       - name: Use Bun
         uses: oven-sh/setup-bun@v2
@@ -27,16 +39,17 @@ jobs:
       - name: Lint
         run: bun run lint:ci
 
+      - name: Test
+        run: bun run test
+
       - name: Build
         run: bun run prepare
 
-      # NPM_TOKEN must be an npm Automation token with publish access.
-      # (A read-only or expired token fails publish with a misleading 404.)
+      # Authenticates through npm trusted publishing, so no NPM_TOKEN is needed.
+      # The trusted publisher on npmjs.com must name this repository and release.yml,
+      # and must allow `npm publish`. A new one expires after 48 hours without a publish.
       - name: Publish to npm
-        uses: JS-DevTools/npm-publish@v3
-        with:
-          token: ${{ secrets.NPM_TOKEN }}
-          access: public
+        run: npm publish --access public
 
       - name: End message
         run: echo "🎉 Released!"

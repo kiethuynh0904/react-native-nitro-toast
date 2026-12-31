@@ -8,13 +8,18 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same PR cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   check:
     name: Typecheck, lint, test & build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Use Bun
         uses: oven-sh/setup-bun@v2
@@ -35,3 +40,130 @@ jobs:
 
       - name: Build (bob)
         run: bun run prepare
+
+  nitrogen:
+    name: Nitrogen output is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Regenerate the bridge
+        run: bun run specs
+
+      - name: Compare with the committed files
+        run: |
+          if [ -n "$(git status --porcelain -- nitrogen)" ]; then
+            echo "::error::nitrogen/ does not match src/specs. Run 'bun run specs' and commit the result."
+            git status --short -- nitrogen
+            git diff -- nitrogen
+            exit 1
+          fi
+
+  android:
+    name: Build Android example
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Use Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Use Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install library dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install example dependencies
+        working-directory: example
+        run: bun install --frozen-lockfile
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('example/bun.lockb', 'example/android/**/*.gradle*', 'android/build.gradle', 'example/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      # One ABI is enough to prove that the Kotlin and C++ code compiles.
+      - name: Build
+        working-directory: example/android
+        run: ./gradlew :app:assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
+
+  ios:
+    name: Build iOS example
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/example/Gemfile
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Use Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Use Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      - name: Install library dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install example dependencies
+        working-directory: example
+        run: bun install --frozen-lockfile
+
+      - name: Install pods
+        working-directory: example/ios
+        run: bundle exec pod install
+
+      - name: Build
+        working-directory: example/ios
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild build \
+            -workspace example.xcworkspace \
+            -scheme example \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
