@@ -36,8 +36,8 @@ appId: ${APP_ID}
 - tapOn: Hold to pause
 - assertVisible: Press and hold me.*
 - swipe:
-    start: 50%, 91%
-    end: 50%, 91%
+    start: 50%, 93%
+    end: 50%, 93%
     duration: 10000
 - assertVisible: Press and hold me.*
 - takeScreenshot: 3-held
