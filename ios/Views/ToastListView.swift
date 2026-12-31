@@ -22,7 +22,7 @@ struct ToastListView: View {
                 ToastRow(
                     toast: toast, position: position,
                     onRemove: {
-                        viewModel.dismiss(toast.id)
+                        viewModel.dismiss(toast.id, reason: .user)
                     }
                 )
             }
@@ -39,6 +39,11 @@ private struct ToastRow: View {
     let onRemove: () -> Void
 
     @State private var offsetY: CGFloat = 0
+    @State private var touchStart: Date?
+
+    /// A longer touch is a hold, which pauses the toast instead of pressing it.
+    private static let maxTapDuration: TimeInterval = 0.5
+    private static let maxTapMovement: CGFloat = 10
 
     var body: some View {
         ToastView(toast: toast)
@@ -47,11 +52,26 @@ private struct ToastRow: View {
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         toast.isPaused = true
+                        if touchStart == nil { touchStart = value.time }
                         let translation = value.translation.height
                         offsetY = position == .top ? min(translation, 0) : max(translation, 0)
                     }
                     .onEnded { value in
                         toast.isPaused = false
+                        let touchDuration = value.time.timeIntervalSince(touchStart ?? value.time)
+                        touchStart = nil
+
+                        // This gesture claims every touch to detect holds, so taps are
+                        // recognized here too.
+                        if touchDuration < Self.maxTapDuration,
+                           abs(value.translation.width) < Self.maxTapMovement,
+                           abs(value.translation.height) < Self.maxTapMovement
+                        {
+                            offsetY = 0
+                            toast.config.onPress?()
+                            return
+                        }
+
                         let velocity = value.velocity.height
                         let translation = value.translation.height
                         let threshold: CGFloat = 30
@@ -101,6 +121,8 @@ private struct ToastView: View {
                     .foregroundStyle(toast.messageColor)
             }
             Spacer(minLength: 0)
+            ToastBadgeView(toast: toast)
+            ToastActionButton(toast: toast, color: toast.iconColor)
         }
         .padding(.vertical, 12)
         .padding(.leading, 15)
@@ -116,6 +138,7 @@ private struct ToastView: View {
             }
             .shadow(color: Color.black.opacity(0.1), radius: 3, x: 0, y: 2)
         }
+        .reportsToastFrame()
         .padding(.horizontal, 15)
         .frame(maxWidth: toast.maxWidth)
         // Animate main view scale for update

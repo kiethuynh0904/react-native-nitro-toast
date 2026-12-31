@@ -1,0 +1,57 @@
+# Checks tap handlers, the action button and dismiss reasons.
+appId: ${APP_ID}
+---
+- launchApp
+- tapOn:
+    id: Showcase
+
+# Tapping an alert toast runs onPress.
+- tapOn:
+    id: Tappable \+ badge
+- tapOn: You have unread inbox messages
+- assertVisible: Toast tapped
+- takeScreenshot: 8-pressed
+- tapOn: OK
+- extendedWaitUntil:
+    notVisible: You have unread inbox messages
+    timeout: 20000
+
+# The action runs, and the toast leaves with the reason "action".
+- tapOn:
+    id: Undo action
+- takeScreenshot: 9-action
+- tapOn: Undo
+- assertVisible: Message restored
+- assertVisible: .*Last dismissal. action.*
+- assertNotVisible: Message archived
+- extendedWaitUntil:
+    notVisible: Message restored
+    timeout: 20000
+
+# Swiping reports "user". The points are explicit because a DOWN swipe from an
+# element ends at 90% of the screen, which is above a toast at the bottom.
+- tapOn:
+    id: Undo action
+- assertVisible: Message archived
+- swipe:
+    start: 50%, 93%
+    end: 50%, 99%
+    duration: 400
+- assertVisible: .*Last dismissal. user.*
+
+# Running out of time reports "timeout".
+- tapOn:
+    id: Undo action
+- extendedWaitUntil:
+    visible: .*Last dismissal. timeout.*
+    timeout: 20000
+
+# The first tap on a deck expands it, the next one presses a toast.
+- tapOn:
+    id: Pressable deck
+- tapOn: New comment
+- assertNotVisible: Toast tapped
+- assertVisible: Build passed
+- takeScreenshot: 10-deck-expanded
+- tapOn: Build passed
+- assertVisible: Toast tapped

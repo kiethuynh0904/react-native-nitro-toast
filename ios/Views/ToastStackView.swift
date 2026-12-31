@@ -57,14 +57,17 @@ private struct ToastsView: View {
                     }
             }
 
-            if #available(iOS 16.0, *) {
-                animatedLayoutBody
-            } else {
-                legacyBody
+            // Only the deck is inset, so the backdrop reaches the screen edge.
+            Group {
+                if #available(iOS 16.0, *) {
+                    animatedLayoutBody
+                } else {
+                    legacyBody
+                }
             }
+            .padding(isTop ? .top : .bottom, 15 + edgeOffset)
         }
         .animation(.bouncy, value: isExpanded)
-        .padding(isTop ? .top : .bottom, 15 + edgeOffset)
     }
 
     // MARK: - Shared toast rows (no layout, just row content)
@@ -75,9 +78,11 @@ private struct ToastsView: View {
             isTop: isTop,
             offsetY: offsetY(row.age),
             scale: scale(row.age),
-            isExpanded: isExpanded
+            isExpanded: isExpanded,
+            // Tapping a collapsed deck expands it.
+            isPressable: isExpanded || toasts.count == 1
         ) {
-            viewModel.dismiss(row.toast.id)
+            viewModel.dismiss(row.toast.id, reason: .user)
         }
     }
 
@@ -147,13 +152,14 @@ private struct ToastRow: View {
     let offsetY: CGFloat
     let scale: CGFloat
     let isExpanded: Bool
+    let isPressable: Bool
     let onRemove: () -> Void
 
     @State private var offsetX: CGFloat = 0
 
     var body: some View {
         if #available(iOS 17.0, *) {
-            ToastView(toast: toast, onRemove: onRemove)
+            ToastView(toast: toast, isPressable: isPressable, onRemove: onRemove)
                 .offset(x: offsetX)
                 .gesture(
                     DragGesture()
@@ -182,7 +188,7 @@ private struct ToastRow: View {
                     )
                 )
         } else {
-            ToastView(toast: toast, onRemove: onRemove)
+            ToastView(toast: toast, isPressable: isPressable, onRemove: onRemove)
                 .offset(x: offsetX)
                 .gesture(
                     DragGesture()
@@ -214,6 +220,7 @@ private struct ToastRow: View {
 
 private struct ToastView: View {
     @ObservedObject var toast: Toast
+    let isPressable: Bool
     let onRemove: () -> Void
 
     var body: some View {
@@ -222,6 +229,10 @@ private struct ToastView: View {
             Text(toast.message)
                 .font(.footnote)
             Spacer(minLength: 0)
+
+            ToastBadgeView(toast: toast)
+            // The card follows the system background, so the type color is readable here.
+            ToastActionButton(toast: toast, color: toast.backgroundColor)
 
             Button {
                 onRemove()
@@ -241,6 +252,13 @@ private struct ToastView: View {
                 .shadow(color: .black.opacity(0.06), radius: 3, x: -1, y: -3)
                 .shadow(color: .black.opacity(0.06), radius: 2, x: 1, y: 3)
         }
+        .contentShape(Capsule())
+        .reportsToastFrame()
+        // Without a handler this gesture is off, so the deck receives the tap.
+        .gesture(
+            TapGesture().onEnded { toast.config.onPress?() },
+            including: isPressable && toast.config.onPress != nil ? .all : .subviews
+        )
         .padding(.horizontal, 15)
     }
 }

@@ -1,9 +1,10 @@
-import React from 'react'
-import { View, StyleSheet } from 'react-native'
+import React, { useState } from 'react'
+import { View, StyleSheet, Alert } from 'react-native'
 import {
   showToast,
   showToastPromise,
   type AlertToastType,
+  type ToastDismissReason,
 } from 'react-native-nitro-toast'
 import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
 import { Screen, Card, SectionLabel, ListRow } from '../components/ui'
@@ -20,6 +21,7 @@ const fakeUpload = (): Promise<{ message: string }> =>
 
 const Showcase = () => {
   const t = useTheme()
+  const [lastReason, setLastReason] = useState<ToastDismissReason>()
 
   const typeAccent: Record<AlertToastType, string> = {
     success: t.success,
@@ -111,8 +113,80 @@ const Showcase = () => {
       haptics: true,
     })
 
+  // Tap-to-act + count badge: tapping the toast body fires `onPress`; `badgeCount`
+  // renders a count pill (try 0 → hidden, 3 → "3", 150 → "99+").
+  const showTappableWithBadge = (badgeCount: number) =>
+    showToast('You have unread inbox messages', {
+      title: 'New message',
+      type: 'info',
+      position: 'top',
+      badgeCount,
+      duration: 8000,
+      haptics: true,
+      onPress: () =>
+        Alert.alert('Toast tapped', 'onPress fired — navigate to the Inbox here.'),
+    })
+
+  const showUndo = () =>
+    showToast('Message archived', {
+      type: 'success',
+      position: 'bottom',
+      duration: 8000,
+      action: {
+        label: 'Undo',
+        onPress: () =>
+          showToast('Message restored', { type: 'info', position: 'top' }),
+      },
+      onDismiss: setLastReason,
+    })
+
+  const showPressableDeck = () =>
+    ['Build passed', 'New comment'].forEach((message) =>
+      showToast(message, {
+        type: 'info',
+        presentation: 'stacked',
+        duration: 0,
+        onPress: () => Alert.alert('Toast tapped', message),
+      })
+    )
+
   return (
     <Screen>
+      <SectionLabel>Interaction</SectionLabel>
+      <Card style={{ gap: 0 }}>
+        <ListRow
+          icon="👆"
+          title="Tappable + badge"
+          subtitle="Tap the toast → onPress; shows a count pill (3)"
+          accent={typeAccent.info}
+          onPress={() => showTappableWithBadge(3)}
+        />
+        <Divider />
+        <ListRow
+          icon="💯"
+          title="Badge cap (99+)"
+          subtitle="badgeCount 150 renders as 99+"
+          accent={typeAccent.info}
+          onPress={() => showTappableWithBadge(150)}
+        />
+        <Divider />
+        <ListRow
+          icon="↩️"
+          title="Undo action"
+          subtitle={`Last dismissal: ${lastReason ?? 'none yet'}`}
+          accent={typeAccent.success}
+          onPress={showUndo}
+        />
+        <Divider />
+        <ListRow
+          icon="🗂️"
+          title="Pressable deck"
+          subtitle="Tap to expand, then tap a toast"
+          accent={typeAccent.warning}
+          onPress={showPressableDeck}
+        />
+      </Card>
+
       <SectionLabel>Toast types</SectionLabel>
       <Card style={{ gap: 0 }}>
         <ListRow

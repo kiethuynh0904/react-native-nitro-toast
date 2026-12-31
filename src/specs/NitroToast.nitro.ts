@@ -32,6 +32,25 @@ export type PresentationToastType = 'alert' | 'stacked'
 export type PositionToastType = 'top' | 'bottom'
 
 /**
+ * Why a toast left the screen.
+ * - `timeout`: Its `duration` ran out
+ * - `user`: The user swiped it away or tapped its close button
+ * - `action`: The user tapped its action button
+ * - `programmatic`: `dismissToast`, `dismissAllToasts` or the `maxToasts` limit removed it
+ */
+export type ToastDismissReason = 'timeout' | 'user' | 'action' | 'programmatic'
+
+/**
+ * A button shown inside the toast, e.g. "Undo".
+ */
+export type ToastAction = {
+  /** Text of the button */
+  label: string
+  /** Invoked when the user taps the button. The toast is dismissed afterwards. */
+  onPress: () => void
+}
+
+/**
  * Configuration options for toast notifications.
  */
 export type NitroToastConfig = {
@@ -73,6 +92,18 @@ export type NitroToastConfig = {
   /** Extra distance (in points/dp) from the screen edge on the toast's
    * `position` side, added on top of the safe-area inset. Defaults to 0. */
   offset?: number
+  /** Invoked when the user taps the toast body (e.g. to open what it is about).
+   * The tap does not dismiss the toast. In a collapsed `stacked` deck with several
+   * toasts, a tap expands the deck instead. */
+  onPress?: () => void
+  /** Unread/count badge rendered on the toast (e.g. an inbox message count). A
+   * value `<= 0` or omitted hides the badge; values above 99 display as `99+`. */
+  badgeCount?: number
+  /** A button inside the toast, e.g. "Undo". Tapping it dismisses the toast. */
+  action?: ToastAction
+  /** Invoked once when the toast leaves the screen, with the reason. Showing a toast
+   * again with the same `toastId` updates it and does not count as leaving. */
+  onDismiss?: (reason: ToastDismissReason) => void
 }
 
 /**

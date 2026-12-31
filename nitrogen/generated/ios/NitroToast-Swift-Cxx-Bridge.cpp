@@ -14,6 +14,22 @@
 
 namespace margelo::nitro::nitrotoast::bridge::swift {
 
+  // pragma MARK: std::function<void()>
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroToast::Func_void::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+      swiftClosure.call();
+    };
+  }
+  
+  // pragma MARK: std::function<void(ToastDismissReason /* reason */)>
+  Func_void_ToastDismissReason create_Func_void_ToastDismissReason(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroToast::Func_void_ToastDismissReason::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](ToastDismissReason reason) mutable -> void {
+      swiftClosure.call(static_cast<int>(reason));
+    };
+  }
+  
   // pragma MARK: std::shared_ptr<HybridNitroToastSpec>
   std::shared_ptr<HybridNitroToastSpec> create_std__shared_ptr_HybridNitroToastSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     NitroToast::HybridNitroToastSpec_cxx swiftPart = NitroToast::HybridNitroToastSpec_cxx::fromUnsafe(swiftUnsafePointer);

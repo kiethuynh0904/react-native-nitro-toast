@@ -10,6 +10,10 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridNitroToastSpec` to properly resolve imports.
 namespace margelo::nitro::nitrotoast { class HybridNitroToastSpec; }
+// Forward declaration of `ToastAction` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { struct ToastAction; }
+// Forward declaration of `ToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { enum class ToastDismissReason; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridNitroToastSpec_cxx` to properly resolve imports.
@@ -17,8 +21,11 @@ namespace NitroToast { class HybridNitroToastSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridNitroToastSpec.hpp"
+#include "ToastAction.hpp"
+#include "ToastDismissReason.hpp"
 #include <NitroModules/Result.hpp>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -71,6 +78,95 @@ namespace margelo::nitro::nitrotoast::bridge::swift {
     return optional.has_value();
   }
   inline double get_std__optional_double_(const std::optional<double>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void()>
+  /**
+   * Specialized version of `std::function<void()>`.
+   */
+  using Func_void = std::function<void()>;
+  /**
+   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
+   */
+  class Func_void_Wrapper final {
+  public:
+    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
+    inline void call() const noexcept {
+      _function->operator()();
+    }
+  private:
+    std::unique_ptr<std::function<void()>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
+    return Func_void_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::function<void()>>
+  /**
+   * Specialized version of `std::optional<std::function<void()>>`.
+   */
+  using std__optional_std__function_void____ = std::optional<std::function<void()>>;
+  inline std::optional<std::function<void()>> create_std__optional_std__function_void____(const std::function<void()>& value) noexcept {
+    return std::optional<std::function<void()>>(value);
+  }
+  inline bool has_value_std__optional_std__function_void____(const std::optional<std::function<void()>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::function<void()> get_std__optional_std__function_void____(const std::optional<std::function<void()>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<ToastAction>
+  /**
+   * Specialized version of `std::optional<ToastAction>`.
+   */
+  using std__optional_ToastAction_ = std::optional<ToastAction>;
+  inline std::optional<ToastAction> create_std__optional_ToastAction_(const ToastAction& value) noexcept {
+    return std::optional<ToastAction>(value);
+  }
+  inline bool has_value_std__optional_ToastAction_(const std::optional<ToastAction>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline ToastAction get_std__optional_ToastAction_(const std::optional<ToastAction>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void(ToastDismissReason /* reason */)>
+  /**
+   * Specialized version of `std::function<void(ToastDismissReason)>`.
+   */
+  using Func_void_ToastDismissReason = std::function<void(ToastDismissReason /* reason */)>;
+  /**
+   * Wrapper class for a `std::function<void(ToastDismissReason / * reason * /)>`, this can be used from Swift.
+   */
+  class Func_void_ToastDismissReason_Wrapper final {
+  public:
+    explicit Func_void_ToastDismissReason_Wrapper(std::function<void(ToastDismissReason /* reason */)>&& func): _function(std::make_unique<std::function<void(ToastDismissReason /* reason */)>>(std::move(func))) {}
+    inline void call(int reason) const noexcept {
+      _function->operator()(static_cast<ToastDismissReason>(reason));
+    }
+  private:
+    std::unique_ptr<std::function<void(ToastDismissReason /* reason */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_ToastDismissReason create_Func_void_ToastDismissReason(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_ToastDismissReason_Wrapper wrap_Func_void_ToastDismissReason(Func_void_ToastDismissReason value) noexcept {
+    return Func_void_ToastDismissReason_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::function<void(ToastDismissReason /* reason */)>>
+  /**
+   * Specialized version of `std::optional<std::function<void(ToastDismissReason / * reason * /)>>`.
+   */
+  using std__optional_std__function_void_ToastDismissReason____reason______ = std::optional<std::function<void(ToastDismissReason /* reason */)>>;
+  inline std::optional<std::function<void(ToastDismissReason /* reason */)>> create_std__optional_std__function_void_ToastDismissReason____reason______(const std::function<void(ToastDismissReason /* reason */)>& value) noexcept {
+    return std::optional<std::function<void(ToastDismissReason /* reason */)>>(value);
+  }
+  inline bool has_value_std__optional_std__function_void_ToastDismissReason____reason______(const std::optional<std::function<void(ToastDismissReason /* reason */)>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::function<void(ToastDismissReason /* reason */)> get_std__optional_std__function_void_ToastDismissReason____reason______(const std::optional<std::function<void(ToastDismissReason /* reason */)>>& optional) noexcept {
     return optional.value();
   }
   

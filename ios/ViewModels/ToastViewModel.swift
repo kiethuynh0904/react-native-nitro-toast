@@ -57,6 +57,16 @@ class ToastViewModel: ObservableObject {
         }
     }
 
+    /// Frames of the toasts on screen, in window coordinates. Not published: only
+    /// `PassthroughWindow` reads it, and no view depends on it.
+    var toastFrames: [CGRect] = []
+
+    /// Whether the toast window should take a touch at this point. An expanded deck
+    /// covers the screen with a backdrop that collapses it.
+    func isTouchable(at point: CGPoint) -> Bool {
+        expandedPosition != nil || toastFrames.contains { $0.contains(point) }
+    }
+
     private func collapseEmptyDeck() {
         guard let position = expandedPosition else { return }
         if toasts(.stacked, at: position).isEmpty { expandedPosition = nil }
@@ -78,7 +88,7 @@ class ToastViewModel: ObservableObject {
             if let max = config.maxToasts, max >= 1 {
                 while toasts.count > Int(max) {
                     guard let oldest = toasts.first(where: { $0.id != newToast.id }) else { break }
-                    dismiss(oldest.id)
+                    dismiss(oldest.id, reason: .programmatic)
                 }
             }
         }
@@ -122,7 +132,7 @@ class ToastViewModel: ObservableObject {
                 }
             }
 
-            self.dismiss(toast.id)
+            self.dismiss(toast.id, reason: .timeout)
         }
     }
 
@@ -220,12 +230,15 @@ class ToastViewModel: ObservableObject {
         }
     }
 
-    func dismiss(_ toastId: String) {
+    func dismiss(_ toastId: String, reason: ToastDismissReason) {
+        let pending = pendingToasts.last { $0.id == toastId }
         pendingToasts.removeAll { $0.id == toastId }
         guard let index = toasts.firstIndex(where: { $0.id == toastId }) else {
             if isEmpty { cleanWindow() }
+            pending?.config.onDismiss?(reason)
             return
         }
+        let onDismiss = toasts[index].config.onDismiss
         countdownTasks[toastId]?.cancel()
         countdownTasks[toastId] = nil
         toasts[index].isDeleting = true
@@ -239,9 +252,25 @@ class ToastViewModel: ObservableObject {
         if isEmpty {
             cleanWindow()
         }
+        onDismiss?(reason)
+    }
+
+    /// Runs the toast's action, then dismisses it.
+    func performAction(of toast: Toast) {
+        guard !toast.isDeleting, let action = toast.config.action else { return }
+        action.onPress()
+        dismiss(toast.id, reason: .action)
     }
 
     func dismissAll() {
+        // A pending call can repeat an id; only its last config counts.
+        var callbacks: [String: (ToastDismissReason) -> Void] = [:]
+        for toast in toasts {
+            callbacks[toast.id] = toast.config.onDismiss
+        }
+        for toast in pendingToasts {
+            callbacks[toast.id] = toast.config.onDismiss
+        }
         countdownTasks.values.forEach { $0.cancel() }
         countdownTasks.removeAll()
         pendingToasts.removeAll()
@@ -250,6 +279,7 @@ class ToastViewModel: ObservableObject {
             toasts.removeAll()
         }
         cleanWindow()
+        callbacks.values.forEach { $0(.programmatic) }
     }
 
     private func cleanWindow() {
@@ -258,6 +288,7 @@ class ToastViewModel: ObservableObject {
             self.toastWindow?.isHidden = true
             self.toastWindow?.rootViewController = nil
             self.toastWindow = nil
+            self.toastFrames = []
         }
     }
 

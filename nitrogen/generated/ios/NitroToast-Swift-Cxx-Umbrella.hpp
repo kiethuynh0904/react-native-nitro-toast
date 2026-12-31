@@ -18,6 +18,10 @@ namespace margelo::nitro::nitrotoast { struct NitroToastConfig; }
 namespace margelo::nitro::nitrotoast { enum class PositionToastType; }
 // Forward declaration of `PresentationToastType` to properly resolve imports.
 namespace margelo::nitro::nitrotoast { enum class PresentationToastType; }
+// Forward declaration of `ToastAction` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { struct ToastAction; }
+// Forward declaration of `ToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { enum class ToastDismissReason; }
 
 // Include C++ defined types
 #include "AlertToastType.hpp"
@@ -25,8 +29,11 @@ namespace margelo::nitro::nitrotoast { enum class PresentationToastType; }
 #include "NitroToastConfig.hpp"
 #include "PositionToastType.hpp"
 #include "PresentationToastType.hpp"
+#include "ToastAction.hpp"
+#include "ToastDismissReason.hpp"
 #include <NitroModules/Result.hpp>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>

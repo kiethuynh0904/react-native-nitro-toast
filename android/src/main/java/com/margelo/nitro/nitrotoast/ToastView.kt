@@ -41,7 +41,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,6 +67,7 @@ fun toastView(toast: Toast) {
             .shadow(1.5.dp, RoundedCornerShape(12.dp))
             .background(Color.White, RoundedCornerShape(12.dp))
             .border(0.5.dp, toast.backgroundColor, RoundedCornerShape(12.dp))
+            .onToastPress(toast.config.onPress)
 
     Box(modifier = containerModifier) {
         Box(
@@ -124,8 +127,72 @@ fun toastView(toast: Toast) {
                     )
                 }
             }
+
+            toastBadge(toast)
+            toastActionButton(toast)
         }
     }
+}
+
+/** Makes the toast body tappable, only when a handler is provided. */
+private fun Modifier.onToastPress(onPress: Func_void?): Modifier =
+    if (onPress == null) {
+        this
+    } else {
+        clickable(interactionSource = null, indication = null) { onPress.invoke() }
+    }
+
+/** Count pill, e.g. "3" or "99+". */
+@Composable
+private fun toastBadge(toast: Toast) {
+    val badge = toast.badgeText ?: return
+    Spacer(modifier = Modifier.width(8.dp))
+    Box(
+        modifier =
+            Modifier
+                .background(Color.Red, CircleShape)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(
+            text = badge,
+            style = TextStyle(fontSize = 11.sp, color = Color.White),
+        )
+    }
+}
+
+/** Button that runs the toast's action, then dismisses it. */
+@Composable
+private fun toastActionButton(
+    toast: Toast,
+    color: Color = toast.iconColor,
+) {
+    val action = toast.config.action ?: return
+    val context = LocalContext.current
+    Spacer(modifier = Modifier.width(4.dp))
+    BasicText(
+        text = action.label,
+        maxLines = 1,
+        style =
+            TextStyle(
+                fontSize = 13.sp,
+                color = color,
+                fontWeight = FontWeight.Bold,
+                fontFamily =
+                    resolveFontFamilyFromReact(
+                        context,
+                        toast.config.fontFamily,
+                        android.graphics.Typeface.BOLD,
+                    ),
+            ),
+        modifier =
+            Modifier
+                // A toast playing its exit animation no longer reacts.
+                .clickable(enabled = !toast.isRemoving, role = Role.Button) {
+                    action.onPress.invoke()
+                    ToastManager.dismiss(toast.id, ToastDismissReason.ACTION)
+                }.padding(horizontal = 8.dp, vertical = 6.dp),
+    )
 }
 
 /**
@@ -135,6 +202,7 @@ fun toastView(toast: Toast) {
 @Composable
 fun stackedToastCard(
     toast: Toast,
+    isPressable: Boolean,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -145,7 +213,8 @@ fun stackedToastCard(
                 .fillMaxWidth()
                 .padding(horizontal = 15.dp)
                 .shadow(2.dp, RoundedCornerShape(28.dp))
-                .background(Color.White, RoundedCornerShape(28.dp)),
+                .background(Color.White, RoundedCornerShape(28.dp))
+                .onToastPress(toast.config.onPress.takeIf { isPressable }),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -170,6 +239,10 @@ fun stackedToastCard(
                             ),
                     ),
             )
+
+            toastBadge(toast)
+            // The card is always white, so the type color is readable here.
+            toastActionButton(toast, color = toast.backgroundColor)
 
             Spacer(modifier = Modifier.width(8.dp))
 

@@ -89,7 +89,7 @@ private fun BoxScope.alertToastList(
                     toast = toast,
                     position = position.alignment,
                     onPaused = { state.setHeld(toast.id, it) },
-                    onDismiss = { ToastManager.dismiss(toast.id) },
+                    onDismiss = { ToastManager.dismiss(toast.id, ToastDismissReason.USER) },
                 )
             }
         }
@@ -179,10 +179,14 @@ private fun BoxScope.stackedToastList(
                         toast = toast,
                         position = position.alignment,
                         onPaused = { state.setHeld(toast.id, it) },
-                        onDismiss = { ToastManager.dismiss(toast.id) },
+                        onDismiss = { ToastManager.dismiss(toast.id, ToastDismissReason.USER) },
                     ) {
-                        stackedToastCard(toast) {
-                            ToastManager.dismiss(toast.id)
+                        stackedToastCard(
+                            toast = toast,
+                            // Tapping a collapsed deck expands it.
+                            isPressable = isExpanded || toasts.size == 1,
+                        ) {
+                            ToastManager.dismiss(toast.id, ToastDismissReason.USER)
                         }
                     }
                 }

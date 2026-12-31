@@ -9,31 +9,18 @@ direction, not a commitment — order and timing may change. Have a request? Ple
 
 ---
 
-## ✅ Recently shipped (v1.3.2)
+## ✅ Recently shipped
 
-- **Smoother, lighter toasts** — the auto-dismiss timer was reworked to stop waking
-  up constantly, so toasts are easier on CPU and battery.
-- **Hold-to-pause everywhere** — pressing and holding a toast now pauses its
-  auto-dismiss on **Android** too (previously iOS only).
-- A fully redesigned **example app** (playground + showcase) to try things out.
+- **Interaction** — tappable toasts (`onPress`), action buttons (`action`), a count
+  badge (`badgeCount`) and `onDismiss` with the reason.
+- **Independent positions** — toasts at the top and bottom, alert or stacked, can be
+  on screen together, and stacked decks can sit at the top.
+- **Android stacked mode** — the tap-to-expand deck, like iOS.
+- **Tablet layouts**, `dismissAllToasts()`, `configure()`, `maxToasts` and `offset`.
 
 ## 🚧 Coming soon
 
-**Bigger screens**
-- First-class **iPad & Android tablet** layouts — toasts sized and centered nicely
-  instead of stretching edge-to-edge, with multi-window support.
-- Correct behavior on rotation.
-
-**More control**
-- `dismissAll()` to clear every toast at once.
-- A cap on how many stacked toasts show at a time.
-- Set your **app-wide defaults** once (position, colors, duration…).
-- Custom top/bottom offset.
-- Matching **stacked** behavior on Android (the tap-to-expand deck, like iOS).
-
 **Interaction**
-- **Tappable toasts & action buttons** (e.g. an “Undo” button) with callbacks
-  (`onPress`, `onShow`, `onDismiss`…).
 - A progress bar showing the remaining time.
 
 **Polish**
