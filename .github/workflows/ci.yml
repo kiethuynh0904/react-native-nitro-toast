@@ -113,6 +113,11 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       # One ABI is enough to prove that the Kotlin and C++ code compiles.
+      # Release builds configure CMake before the codegen output it reads exists.
+      - name: Generate codegen artifacts
+        working-directory: example/android
+        run: ./gradlew generateCodegenArtifactsFromSchema --no-daemon
+
       # A release build bundles the JS, so the UI test needs no Metro server.
       - name: Build
         working-directory: example/android
