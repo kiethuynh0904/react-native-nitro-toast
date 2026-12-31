@@ -28,12 +28,15 @@ appId: ${APP_ID}
     notVisible: Message restored
     timeout: 20000
 
-# Swiping reports "user".
+# Swiping reports "user". The points are explicit because a DOWN swipe from an
+# element ends at 90% of the screen, which is above a toast at the bottom.
 - tapOn:
     id: Undo action
+- assertVisible: Message archived
 - swipe:
-    from: Message archived
-    direction: DOWN
+    start: 50%, 93%
+    end: 50%, 99%
+    duration: 400
 - assertVisible: .*Last dismissal. user.*
 
 # Running out of time reports "timeout".
