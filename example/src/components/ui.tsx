@@ -211,6 +211,7 @@ export function ListRow({
   const t = useTheme()
   return (
     <Pressable
+      testID={title}
       onPress={onPress}
       style={({ pressed }) => [styles.listRow, { opacity: pressed ? 0.7 : 1 }]}
     >

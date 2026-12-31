@@ -3,12 +3,15 @@
 appId: ${APP_ID}
 ---
 - launchApp
-- tapOn: Showcase
+- tapOn:
+    id: Showcase
 
 # Toasts called back to back appear in call order.
 - scrollUntilVisible:
-    element: Three at once
-- tapOn: Three at once
+    element:
+      id: Three at once
+- tapOn:
+    id: Three at once
 - assertVisible:
     text: Second
     below: First
@@ -21,7 +24,8 @@ appId: ${APP_ID}
     timeout: 20000
 
 # Toasts with different positions keep their own place.
-- tapOn: Top and bottom together
+- tapOn:
+    id: Top and bottom together
 - assertVisible:
     text: I stay at the bottom
     below: I stay at the top
@@ -32,8 +36,10 @@ appId: ${APP_ID}
 
 # Holding a toast past its 8 s duration keeps it on screen.
 - scrollUntilVisible:
-    element: Hold to pause
-- tapOn: Hold to pause
+    element:
+      id: Hold to pause
+- tapOn:
+    id: Hold to pause
 - assertVisible: Press and hold me.*
 - swipe:
     start: 50%, 93%
@@ -46,7 +52,8 @@ appId: ${APP_ID}
     timeout: 20000
 
 # A deck can sit at the top. Expanded, the newest toast stays next to the edge.
-- tapOn: Stacked deck at the top
+- tapOn:
+    id: Stacked deck at the top
 - assertVisible: Storage almost full
 - takeScreenshot: 4-top-deck
 - tapOn: Storage almost full
@@ -57,9 +64,12 @@ appId: ${APP_ID}
 
 - stopApp
 - launchApp
-- tapOn: Showcase
+- tapOn:
+    id: Showcase
 - scrollUntilVisible:
-    element: Stacked deck
-- tapOn: Stacked deck
+    element:
+      id: Stacked deck
+- tapOn:
+    id: Stacked deck
 - assertVisible: Storage almost full
 - takeScreenshot: 6-bottom-deck
