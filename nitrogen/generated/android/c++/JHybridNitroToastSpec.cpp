@@ -15,6 +15,10 @@ namespace margelo::nitro::nitrotoast { enum class AlertToastType; }
 namespace margelo::nitro::nitrotoast { enum class PresentationToastType; }
 // Forward declaration of `PositionToastType` to properly resolve imports.
 namespace margelo::nitro::nitrotoast { enum class PositionToastType; }
+// Forward declaration of `ToastAction` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { struct ToastAction; }
+// Forward declaration of `ToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { enum class ToastDismissReason; }
 
 #include <string>
 #include "NitroToastConfig.hpp"
@@ -29,6 +33,11 @@ namespace margelo::nitro::nitrotoast { enum class PositionToastType; }
 #include <functional>
 #include "JFunc_void.hpp"
 #include <NitroModules/JNICallable.hpp>
+#include "ToastAction.hpp"
+#include "JToastAction.hpp"
+#include "ToastDismissReason.hpp"
+#include "JFunc_void_ToastDismissReason.hpp"
+#include "JToastDismissReason.hpp"
 
 namespace margelo::nitro::nitrotoast {
 

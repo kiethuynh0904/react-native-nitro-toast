@@ -104,6 +104,14 @@ describe('showToast', () => {
     expect(showCalls[0]!.config.badgeCount).toBe(3)
   })
 
+  test('forwards action and onDismiss to native', () => {
+    const action = { label: 'Undo', onPress: () => {} }
+    const onDismiss = () => {}
+    showToast('x', { action, onDismiss })
+    expect(showCalls[0]!.config.action).toBe(action)
+    expect(showCalls[0]!.config.onDismiss).toBe(onDismiss)
+  })
+
   test('onPress + badgeCount survive the defaults/configure merge', () => {
     configure({ position: 'top' })
     const onPress = () => {}

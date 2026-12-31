@@ -51,7 +51,9 @@ data class Toast(
                 AlertToastType.DEFAULT -> ToastIcon.System("bell", iconColor)
             }
         }
-    private val iconColor: Color
+
+    /** Accent of the toast: its icon and action button. */
+    val iconColor: Color
         get() = if (config.useOverlay) backgroundColor else Color.White
 
     val title: String

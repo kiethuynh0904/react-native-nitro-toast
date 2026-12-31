@@ -19,7 +19,7 @@ class HybridNitroToast: HybridNitroToastSpec {
 
     func dismiss(toastId: String) {
         DispatchQueue.main.async {
-            ToastViewModel.shared.dismiss(toastId)
+            ToastViewModel.shared.dismiss(toastId, reason: .programmatic)
         }
     }
 

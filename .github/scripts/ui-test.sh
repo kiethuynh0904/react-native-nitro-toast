@@ -38,5 +38,6 @@ finish() {
 }
 trap finish EXIT
 maestro test -e APP_ID="$app_id" "$flows/toasts.yaml"
+maestro test -e APP_ID="$app_id" "$flows/actions.yaml"
 dark_mode
 maestro test -e APP_ID="$app_id" "$flows/dark.yaml"

@@ -34,6 +34,10 @@ namespace margelo::nitro::nitrotoast { enum class AlertToastType; }
 namespace margelo::nitro::nitrotoast { enum class PresentationToastType; }
 // Forward declaration of `PositionToastType` to properly resolve imports.
 namespace margelo::nitro::nitrotoast { enum class PositionToastType; }
+// Forward declaration of `ToastAction` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { struct ToastAction; }
+// Forward declaration of `ToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::nitrotoast { enum class ToastDismissReason; }
 
 #include <string>
 #include <optional>
@@ -41,6 +45,8 @@ namespace margelo::nitro::nitrotoast { enum class PositionToastType; }
 #include "PresentationToastType.hpp"
 #include "PositionToastType.hpp"
 #include <functional>
+#include "ToastAction.hpp"
+#include "ToastDismissReason.hpp"
 
 namespace margelo::nitro::nitrotoast {
 
@@ -67,13 +73,15 @@ namespace margelo::nitro::nitrotoast {
     std::optional<double> offset     SWIFT_PRIVATE;
     std::optional<std::function<void()>> onPress     SWIFT_PRIVATE;
     std::optional<double> badgeCount     SWIFT_PRIVATE;
+    std::optional<ToastAction> action     SWIFT_PRIVATE;
+    std::optional<std::function<void(ToastDismissReason /* reason */)>> onDismiss     SWIFT_PRIVATE;
 
   public:
     NitroToastConfig() = default;
-    explicit NitroToastConfig(std::optional<std::string> toastId, AlertToastType type, PresentationToastType presentation, double duration, std::optional<std::string> title, PositionToastType position, std::optional<std::string> backgroundColor, std::optional<std::string> titleColor, std::optional<std::string> messageColor, bool useOverlay, std::optional<bool> haptics, std::optional<std::string> iconUri, std::optional<std::string> fontFamily, std::optional<double> maxWidth, std::optional<double> maxToasts, std::optional<double> offset, std::optional<std::function<void()>> onPress, std::optional<double> badgeCount): toastId(toastId), type(type), presentation(presentation), duration(duration), title(title), position(position), backgroundColor(backgroundColor), titleColor(titleColor), messageColor(messageColor), useOverlay(useOverlay), haptics(haptics), iconUri(iconUri), fontFamily(fontFamily), maxWidth(maxWidth), maxToasts(maxToasts), offset(offset), onPress(onPress), badgeCount(badgeCount) {}
+    explicit NitroToastConfig(std::optional<std::string> toastId, AlertToastType type, PresentationToastType presentation, double duration, std::optional<std::string> title, PositionToastType position, std::optional<std::string> backgroundColor, std::optional<std::string> titleColor, std::optional<std::string> messageColor, bool useOverlay, std::optional<bool> haptics, std::optional<std::string> iconUri, std::optional<std::string> fontFamily, std::optional<double> maxWidth, std::optional<double> maxToasts, std::optional<double> offset, std::optional<std::function<void()>> onPress, std::optional<double> badgeCount, std::optional<ToastAction> action, std::optional<std::function<void(ToastDismissReason /* reason */)>> onDismiss): toastId(toastId), type(type), presentation(presentation), duration(duration), title(title), position(position), backgroundColor(backgroundColor), titleColor(titleColor), messageColor(messageColor), useOverlay(useOverlay), haptics(haptics), iconUri(iconUri), fontFamily(fontFamily), maxWidth(maxWidth), maxToasts(maxToasts), offset(offset), onPress(onPress), badgeCount(badgeCount), action(action), onDismiss(onDismiss) {}
 
   public:
-    // NitroToastConfig is not equatable because these properties are not equatable: onPress
+    // NitroToastConfig is not equatable because these properties are not equatable: onPress, action, onDismiss
   };
 
 } // namespace margelo::nitro::nitrotoast
@@ -103,7 +111,9 @@ namespace margelo::nitro {
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "maxToasts"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "offset"))),
         JSIConverter<std::optional<std::function<void()>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "onPress"))),
-        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "badgeCount")))
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "badgeCount"))),
+        JSIConverter<std::optional<margelo::nitro::nitrotoast::ToastAction>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "action"))),
+        JSIConverter<std::optional<std::function<void(margelo::nitro::nitrotoast::ToastDismissReason)>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "onDismiss")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrotoast::NitroToastConfig& arg) {
@@ -126,6 +136,8 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "offset"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.offset));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "onPress"), JSIConverter<std::optional<std::function<void()>>>::toJSI(runtime, arg.onPress));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "badgeCount"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.badgeCount));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "action"), JSIConverter<std::optional<margelo::nitro::nitrotoast::ToastAction>>::toJSI(runtime, arg.action));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "onDismiss"), JSIConverter<std::optional<std::function<void(margelo::nitro::nitrotoast::ToastDismissReason)>>>::toJSI(runtime, arg.onDismiss));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -154,6 +166,8 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "offset")))) return false;
       if (!JSIConverter<std::optional<std::function<void()>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "onPress")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "badgeCount")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::nitrotoast::ToastAction>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "action")))) return false;
+      if (!JSIConverter<std::optional<std::function<void(margelo::nitro::nitrotoast::ToastDismissReason)>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "onDismiss")))) return false;
       return true;
     }
   };

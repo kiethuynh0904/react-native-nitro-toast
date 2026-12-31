@@ -164,8 +164,10 @@ function handleUpload() {
 | `maxWidth`       | `number` (pt/dp)             | `480`       | Max toast width; caps + centers on large screens (iPad/tablet), no-op on phones |
 | `maxToasts`      | `number`                     | unlimited   | Max toasts kept on screen; the oldest is dismissed past the limit |
 | `offset`         | `number` (pt/dp)             | `0`         | Extra distance from the edge on the `position` side (added to the safe-area inset) |
-| `onPress`        | `() => void`                 | `undefined` | Tap handler invoked when the user taps the toast body (e.g. navigate to the source). The toast still auto-dismisses per `duration`; the tap doesn't dismiss unless the handler does. |
+| `onPress`        | `() => void`                 | `undefined` | Runs when the user taps the toast body. The tap does not dismiss the toast. In a collapsed `stacked` deck with several toasts, a tap expands the deck instead. |
 | `badgeCount`     | `number`                     | `undefined` | Count badge rendered on the toast (e.g. an unread inbox count). `<= 0` or omitted hides it; values over 99 display as `99+`. |
+| `action`         | `{ label: string, onPress: () => void }` | `undefined` | A button inside the toast, e.g. "Undo". Tapping it runs `onPress`, then dismisses the toast. |
+| `onDismiss`      | `(reason) => void`           | `undefined` | Runs once when the toast leaves the screen. `reason` is `'timeout'`, `'user'`, `'action'` or `'programmatic'`. |
 
 ### Tappable toast with a count badge
 
@@ -177,6 +179,19 @@ showToast('You have a new inbox message', {
   title: 'New message',
   badgeCount: unreadCount,        // shows a count pill (e.g. "3", "99+")
   onPress: () => navigation.navigate('Inbox'), // tap the toast to open it
+})
+```
+
+### Action button and dismiss reason
+
+```ts
+showToast('Message archived', {
+  type: 'success',
+  action: { label: 'Undo', onPress: () => restoreMessage(id) },
+  onDismiss: (reason) => {
+    // Only delete for real once Undo is no longer possible.
+    if (reason !== 'action') deleteMessage(id)
+  },
 })
 ```
 

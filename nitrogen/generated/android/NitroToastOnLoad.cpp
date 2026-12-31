@@ -17,6 +17,7 @@
 
 #include "JHybridNitroToastSpec.hpp"
 #include "JFunc_void.hpp"
+#include "JFunc_void_ToastDismissReason.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
 namespace margelo::nitro::nitrotoast {
@@ -43,6 +44,7 @@ void registerAllNatives() {
   // Register native JNI methods
   margelo::nitro::nitrotoast::JHybridNitroToastSpec::CxxPart::registerNatives();
   margelo::nitro::nitrotoast::JFunc_void_cxx::registerNatives();
+  margelo::nitro::nitrotoast::JFunc_void_ToastDismissReason_cxx::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(

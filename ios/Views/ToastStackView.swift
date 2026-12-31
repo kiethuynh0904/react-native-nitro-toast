@@ -75,9 +75,11 @@ private struct ToastsView: View {
             isTop: isTop,
             offsetY: offsetY(row.age),
             scale: scale(row.age),
-            isExpanded: isExpanded
+            isExpanded: isExpanded,
+            // Tapping a collapsed deck expands it.
+            isPressable: isExpanded || toasts.count == 1
         ) {
-            viewModel.dismiss(row.toast.id)
+            viewModel.dismiss(row.toast.id, reason: .user)
         }
     }
 
@@ -147,13 +149,14 @@ private struct ToastRow: View {
     let offsetY: CGFloat
     let scale: CGFloat
     let isExpanded: Bool
+    let isPressable: Bool
     let onRemove: () -> Void
 
     @State private var offsetX: CGFloat = 0
 
     var body: some View {
         if #available(iOS 17.0, *) {
-            ToastView(toast: toast, onRemove: onRemove)
+            ToastView(toast: toast, isPressable: isPressable, onRemove: onRemove)
                 .offset(x: offsetX)
                 .gesture(
                     DragGesture()
@@ -182,7 +185,7 @@ private struct ToastRow: View {
                     )
                 )
         } else {
-            ToastView(toast: toast, onRemove: onRemove)
+            ToastView(toast: toast, isPressable: isPressable, onRemove: onRemove)
                 .offset(x: offsetX)
                 .gesture(
                     DragGesture()
@@ -214,6 +217,7 @@ private struct ToastRow: View {
 
 private struct ToastView: View {
     @ObservedObject var toast: Toast
+    let isPressable: Bool
     let onRemove: () -> Void
 
     var body: some View {
@@ -223,15 +227,9 @@ private struct ToastView: View {
                 .font(.footnote)
             Spacer(minLength: 0)
 
-            if let badge = toast.badgeText {
-                Text(badge)
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.red))
-                    .accessibilityLabel("\(badge) unread")
-            }
+            ToastBadgeView(toast: toast)
+            // The card follows the system background, so the type color is readable here.
+            ToastActionButton(toast: toast, color: toast.backgroundColor)
 
             Button {
                 onRemove()
@@ -251,23 +249,12 @@ private struct ToastView: View {
                 .shadow(color: .black.opacity(0.06), radius: 3, x: -1, y: -3)
                 .shadow(color: .black.opacity(0.06), radius: 2, x: 1, y: 3)
         }
-        // Tap-to-act: only attach when a handler is provided, so toasts without
-        // `onPress` keep the parent stack's tap-to-expand behavior untouched.
-        .onToastTap(toast.config.onPress)
+        .contentShape(Capsule())
+        // Without a handler this gesture is off, so the deck receives the tap.
+        .gesture(
+            TapGesture().onEnded { toast.config.onPress?() },
+            including: isPressable && toast.config.onPress != nil ? .all : .subviews
+        )
         .padding(.horizontal, 15)
-    }
-}
-
-private extension View {
-    /// Attach a tap handler that invokes `action` over the whole card, but ONLY
-    /// when `action` is non-nil — otherwise the view is returned unchanged so the
-    /// parent's tap gestures (stack expand/collapse) still receive the tap.
-    @ViewBuilder
-    func onToastTap(_ action: (() -> Void)?) -> some View {
-        if let action {
-            contentShape(Capsule()).onTapGesture(perform: action)
-        } else {
-            self
-        }
     }
 }

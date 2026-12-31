@@ -125,13 +125,16 @@ object ToastManager {
         }
     }
 
-    fun dismiss(toastId: String) {
-        scope.launch { startRemoval(toastId) }
+    fun dismiss(
+        toastId: String,
+        reason: ToastDismissReason = ToastDismissReason.PROGRAMMATIC,
+    ) {
+        scope.launch { startRemoval(toastId, reason) }
     }
 
     fun dismissAll() {
         scope.launch {
-            state.toasts.value.forEach { startRemoval(it.id) }
+            state.toasts.value.forEach { startRemoval(it.id, ToastDismissReason.PROGRAMMATIC) }
         }
     }
 
@@ -155,11 +158,17 @@ object ToastManager {
         val max = config.maxToasts ?: return
         if (max < 1) return
         val active = state.toasts.value.filterNot { it.isRemoving }
-        active.dropLast(max.toInt()).forEach { startRemoval(it.id) }
+        active.dropLast(max.toInt()).forEach { startRemoval(it.id, ToastDismissReason.PROGRAMMATIC) }
     }
 
-    /** Plays the exit animation, then drops the toast. */
-    private fun startRemoval(toastId: String) {
+    /**
+     * Plays the exit animation, then drops the toast and reports [reason]. A toast that
+     * is shown again before the animation ends stays, and nothing is reported.
+     */
+    private fun startRemoval(
+        toastId: String,
+        reason: ToastDismissReason,
+    ) {
         val toast = state.find(toastId) ?: return
         if (toast.isRemoving) return
         toastJobs[toastId]?.cancel()
@@ -170,6 +179,7 @@ object ToastManager {
                 state.remove(toastId)
                 toastJobs.remove(toastId)
                 if (state.toasts.value.isEmpty()) removeContainer()
+                toast.config.onDismiss?.invoke(reason)
             }
     }
 
@@ -266,6 +276,6 @@ object ToastManager {
             }
         }
         // Removal runs in its own job, so cancelling this one is safe.
-        startRemoval(toastId)
+        startRemoval(toastId, ToastDismissReason.TIMEOUT)
     }
 }
