@@ -1,5 +1,6 @@
 package com.margelo.nitro.nitrotoast
 
+import android.util.Log
 import com.margelo.nitro.NitroModules
 
 class HybridNitroToast : HybridNitroToastSpec() {
@@ -14,8 +15,11 @@ class HybridNitroToast : HybridNitroToastSpec() {
             config.toastId ?: java.util.UUID
                 .randomUUID()
                 .toString()
-        NitroModules.applicationContext?.currentActivity?.let { activity ->
+        val activity = NitroModules.applicationContext?.currentActivity
+        if (activity != null) {
             ToastManager.show(activity, toastId, message, config)
+        } else {
+            Log.w("NitroToast", "No current Activity, so the toast was not shown")
         }
         return toastId
     }

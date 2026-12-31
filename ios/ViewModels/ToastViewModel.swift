@@ -21,12 +21,46 @@ class ToastViewModel: ObservableObject {
 
     var toastWindow: UIWindow?
 
-    var isEmpty: Bool { toasts.isEmpty }
+    /// Toasts waiting for a new window to finish attaching, in call order.
+    private var pendingToasts: [PendingToast] = []
+    private var isPreparingWindow = false
+
+    private struct PendingToast {
+        let id: String
+        let message: String
+        let config: NitroToastConfig
+    }
+
+    var isEmpty: Bool { toasts.isEmpty && pendingToasts.isEmpty }
 
     // MARK: Published State
 
     @Published var toasts: [Toast] = []
-    @Published var isExpanded: Bool = false
+    /// Position of the stacked deck that is expanded, or `nil` when none is.
+    @Published private(set) var expandedPosition: PositionToastType?
+
+    /// Toasts are grouped by presentation and position, so toasts with different
+    /// settings can be on screen together without affecting each other.
+    func toasts(_ presentation: PresentationToastType, at position: PositionToastType) -> [Toast] {
+        toasts.filter { $0.config.presentation == presentation && $0.config.position == position }
+    }
+
+    func isExpanded(at position: PositionToastType) -> Bool {
+        expandedPosition == position
+    }
+
+    func setExpanded(_ expanded: Bool, at position: PositionToastType) {
+        if expanded {
+            expandedPosition = position
+        } else if expandedPosition == position {
+            expandedPosition = nil
+        }
+    }
+
+    private func collapseEmptyDeck() {
+        guard let position = expandedPosition else { return }
+        if toasts(.stacked, at: position).isEmpty { expandedPosition = nil }
+    }
 
     func emit(toastId: String, message: String, config: NitroToastConfig) {
         let toast: Toast
@@ -93,10 +127,12 @@ class ToastViewModel: ObservableObject {
     }
 
     /// A stream of the "effective paused" state for a toast: paused while the
-    /// stack is expanded or the toast is being held. Emits on every change.
+    /// deck it belongs to is expanded or the toast is being held. Emits on every change.
     private func pausedStream(for toast: Toast) -> AnyPublisher<Bool, Never> {
-        Publishers.CombineLatest($isExpanded, toast.$isPaused)
-            .map { expanded, paused in expanded || paused }
+        let isStacked = toast.config.presentation == .stacked
+        let position = toast.config.position
+        return Publishers.CombineLatest($expandedPosition, toast.$isPaused)
+            .map { expanded, paused in paused || (isStacked && expanded == position) }
             .removeDuplicates()
             .eraseToAnyPublisher()
     }
@@ -127,9 +163,12 @@ class ToastViewModel: ObservableObject {
     private func updateToast(_ existing: Toast, with message: String, config: NitroToastConfig) {
         existing.isUpdating = true
         withAnimation {
+            // The new config can move the toast to another group.
+            objectWillChange.send()
             existing.message = message
             existing.config = config
         }
+        collapseEmptyDeck()
         Task {
             try? await Task.sleep(nanoseconds: UInt64(Self.animationDuration * 1_000_000_000))
             existing.isUpdating = false
@@ -137,15 +176,18 @@ class ToastViewModel: ObservableObject {
     }
 
     func present(toastId: String, message: String, config: NitroToastConfig) {
-        /// If the window already exists, just update the toast content
-        guard toastWindow == nil else {
+        /// If the window is ready, just update the toast content
+        if toastWindow != nil, !isPreparingWindow {
             emit(toastId: toastId, message: message, config: config)
             return
         }
 
+        pendingToasts.append(PendingToast(id: toastId, message: message, config: config))
+        guard toastWindow == nil else { return }
+        isPreparingWindow = true
+
         /// Create and configure the hosting controller
-        let toastHostView = makeToastView(for: config)
-        let host = UIHostingController(rootView: toastHostView)
+        let host = UIHostingController(rootView: ToastRootView())
         host.view.backgroundColor = .clear
 
         /// Create and present the toast window, bound to the active window scene
@@ -167,14 +209,23 @@ class ToastViewModel: ObservableObject {
         window.isHidden = false
         toastWindow = window
 
-        /// Show toast after UI is attached
+        /// Show the waiting toasts after UI is attached, so that their entry animates
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
-            self.emit(toastId: toastId, message: message, config: config)
+            self.isPreparingWindow = false
+            let pending = self.pendingToasts
+            self.pendingToasts.removeAll()
+            for toast in pending {
+                self.emit(toastId: toast.id, message: toast.message, config: toast.config)
+            }
         }
     }
 
     func dismiss(_ toastId: String) {
-        guard let index = toasts.firstIndex(where: { $0.id == toastId }) else { return }
+        pendingToasts.removeAll { $0.id == toastId }
+        guard let index = toasts.firstIndex(where: { $0.id == toastId }) else {
+            if isEmpty { cleanWindow() }
+            return
+        }
         countdownTasks[toastId]?.cancel()
         countdownTasks[toastId] = nil
         toasts[index].isDeleting = true
@@ -183,8 +234,9 @@ class ToastViewModel: ObservableObject {
             toasts.removeAll { $0.id == toastId }
         }
 
+        collapseEmptyDeck()
+
         if isEmpty {
-            isExpanded = false
             cleanWindow()
         }
     }
@@ -192,7 +244,8 @@ class ToastViewModel: ObservableObject {
     func dismissAll() {
         countdownTasks.values.forEach { $0.cancel() }
         countdownTasks.removeAll()
-        isExpanded = false
+        pendingToasts.removeAll()
+        expandedPosition = nil
         withAnimation(.bouncy) {
             toasts.removeAll()
         }
@@ -205,13 +258,6 @@ class ToastViewModel: ObservableObject {
             self.toastWindow?.isHidden = true
             self.toastWindow?.rootViewController = nil
             self.toastWindow = nil
-        }
-    }
-
-    private func makeToastView(for config: NitroToastConfig) -> some View {
-        switch config.presentation {
-        case .stacked: return AnyView(ToastStackView())
-        case .alert: return AnyView(ToastListView())
         }
     }
 

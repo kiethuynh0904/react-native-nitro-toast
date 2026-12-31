@@ -9,31 +9,51 @@ import SwiftUI
 
 struct ToastStackView: View {
     @ObservedObject var viewModel = ToastViewModel.shared
+    let position: PositionToastType
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: position == .top ? .top : .bottom) {
             Color.clear
-            ToastsView(viewModel: viewModel)
+            ToastsView(viewModel: viewModel, position: position)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsTightening(false)
     }
 }
 
+/// A deck anchored to the top or bottom edge. The newest toast sits in front, next
+/// to the edge, with older ones behind it.
 private struct ToastsView: View {
     @ObservedObject var viewModel: ToastViewModel
+    let position: PositionToastType
     @Namespace private var stackNamespace
 
-    private var edgeOffset: CGFloat { CGFloat(viewModel.toasts.first?.config.offset ?? 0) }
+    private var isTop: Bool { position == .top }
+    private var toasts: [Toast] { viewModel.toasts(.stacked, at: position) }
+    private var isExpanded: Bool { viewModel.isExpanded(at: position) }
+    private var edgeOffset: CGFloat { CGFloat(toasts.first?.config.offset ?? 0) }
+
+    /// Toasts in layout order, top to bottom. `age` is 0 for the newest toast.
+    private var rows: [DeckRow] {
+        let count = toasts.count
+        let oldestFirst = toasts.enumerated().map { DeckRow(toast: $1, age: count - 1 - $0) }
+        return isTop ? oldestFirst.reversed() : oldestFirst
+    }
+
+    private struct DeckRow: Identifiable {
+        let toast: Toast
+        let age: Int
+        var id: String { toast.id }
+    }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            if viewModel.isExpanded {
+        ZStack(alignment: isTop ? .top : .bottom) {
+            if isExpanded {
                 Rectangle()
                     .fill(.ultraThinMaterial)
                     .ignoresSafeArea()
                     .onTapGesture {
-                        viewModel.isExpanded = false
+                        viewModel.setExpanded(false, at: position)
                     }
             }
 
@@ -43,29 +63,21 @@ private struct ToastsView: View {
                 legacyBody
             }
         }
-        .animation(.bouncy, value: viewModel.isExpanded)
-        .onChange(of: viewModel.toasts.isEmpty) { newValue in
-            if newValue {
-                viewModel.isExpanded = false
-            }
-        }
-        .padding(.bottom, 15 + edgeOffset)
+        .animation(.bouncy, value: isExpanded)
+        .padding(isTop ? .top : .bottom, 15 + edgeOffset)
     }
 
     // MARK: - Shared toast rows (no layout, just row content)
 
-    @ViewBuilder
-    private func toastRow(for toast: Toast, index: Int) -> some View {
-        let yOffset = offsetY(index)
-        let scale = scale(index)
-
+    private func toastRow(for row: DeckRow) -> some View {
         ToastRow(
-            toast: toast,
-            offsetY: yOffset,
-            scale: scale,
-            isExpanded: viewModel.isExpanded
+            toast: row.toast,
+            isTop: isTop,
+            offsetY: offsetY(row.age),
+            scale: scale(row.age),
+            isExpanded: isExpanded
         ) {
-            viewModel.dismiss(toast.id)
+            viewModel.dismiss(row.toast.id)
         }
     }
 
@@ -75,73 +87,63 @@ private struct ToastsView: View {
     private var animatedLayoutBody: some View {
         if #available(iOS 16.0, *) {
             let layout: AnyLayout =
-                viewModel.isExpanded
+                isExpanded
                     ? AnyLayout(VStackLayout(spacing: 10))
                     : AnyLayout(ZStackLayout())
 
             layout {
-                ForEach(Array(viewModel.toasts.enumerated()), id: \.element.id) { idx, toast in
-                    let index = viewModel.toasts.count - 1 - idx
-                    toastRow(for: toast, index: index)
-                        .zIndex(Double(idx))
+                ForEach(rows) { row in
+                    toastRow(for: row)
+                        .zIndex(-Double(row.age))
                 }
             }
             .onTapGesture {
-                viewModel.isExpanded.toggle()
+                viewModel.setExpanded(!isExpanded, at: position)
             }
         }
     }
 
     // MARK: - iOS 15 fallback — matchedGeometryEffect morph
 
+    private var legacyRows: some View {
+        ForEach(rows) { row in
+            toastRow(for: row)
+                .matchedGeometryEffect(id: row.id, in: stackNamespace)
+                .zIndex(-Double(row.age))
+        }
+    }
+
     @ViewBuilder
     private var legacyBody: some View {
-        if viewModel.isExpanded {
-            VStack(spacing: 10) {
-                ForEach(Array(viewModel.toasts.enumerated()), id: \.element.id) { idx, toast in
-                    let index = viewModel.toasts.count - 1 - idx
-
-                    toastRow(for: toast, index: index)
-                        // expanded: layout in a vertical stack
-                        .matchedGeometryEffect(id: toast.id, in: stackNamespace)
-                        .zIndex(Double(idx))
-                }
+        Group {
+            if isExpanded {
+                VStack(spacing: 10) { legacyRows }
+            } else {
+                ZStack { legacyRows }
             }
-            .onTapGesture {
-                viewModel.isExpanded.toggle()
-            }
-        } else {
-            ZStack {
-                ForEach(Array(viewModel.toasts.enumerated()), id: \.element.id) { idx, toast in
-                    let index = viewModel.toasts.count - 1 - idx
-
-                    toastRow(for: toast, index: index)
-                        // collapsed: layout in a ZStack (stacked)
-                        .matchedGeometryEffect(id: toast.id, in: stackNamespace)
-                        .zIndex(Double(idx))
-                }
-            }
-            .onTapGesture {
-                viewModel.isExpanded.toggle()
-            }
+        }
+        .onTapGesture {
+            viewModel.setExpanded(!isExpanded, at: position)
         }
     }
 
     // MARK: - Helpers
 
-    nonisolated func offsetY(_ index: Int) -> CGFloat {
-        let offset = min(CGFloat(index) * 15, 30)
-        return -offset
+    /// Older toasts peek out on the side facing away from the edge.
+    private func offsetY(_ age: Int) -> CGFloat {
+        let offset = min(CGFloat(age) * 15, 30)
+        return isTop ? offset : -offset
     }
 
-    nonisolated func scale(_ index: Int) -> CGFloat {
-        let scale = min(CGFloat(index) * 0.1, 1)
+    private func scale(_ age: Int) -> CGFloat {
+        let scale = min(CGFloat(age) * 0.1, 1)
         return 1 - scale
     }
 }
 
 private struct ToastRow: View {
-    let toast: Toast
+    @ObservedObject var toast: Toast
+    let isTop: Bool
     let offsetY: CGFloat
     let scale: CGFloat
     let isExpanded: Bool
@@ -167,15 +169,15 @@ private struct ToastRow: View {
                             }
                         }
                 )
-                .visualEffect { [isExpanded] content, _ in
+                .visualEffect { [isExpanded, isTop, scale, offsetY] content, _ in
                     content
-                        .scaleEffect(isExpanded ? 1 : scale, anchor: .bottom)
+                        .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
                         .offset(y: isExpanded ? 0 : offsetY)
                 }
                 .frame(maxWidth: toast.maxWidth)
                 .transition(
                     .asymmetric(
-                        insertion: .offset(y: 100),
+                        insertion: .offset(y: isTop ? -100 : 100),
                         removal: .move(edge: .leading)
                     )
                 )
@@ -196,13 +198,13 @@ private struct ToastRow: View {
                             }
                         }
                 )
-                .scaleEffect(isExpanded ? 1 : scale, anchor: .bottom)
+                .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
                 .offset(y: isExpanded ? 0 : offsetY)
                 .zIndex(toast.isDeleting ? 1000 : 0)
                 .frame(maxWidth: toast.maxWidth)
                 .transition(
                     .asymmetric(
-                        insertion: .offset(y: 100),
+                        insertion: .offset(y: isTop ? -100 : 100),
                         removal: .move(edge: .leading)
                     )
                 )
@@ -211,7 +213,7 @@ private struct ToastRow: View {
 }
 
 private struct ToastView: View {
-    let toast: Toast
+    @ObservedObject var toast: Toast
     let onRemove: () -> Void
 
     var body: some View {

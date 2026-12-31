@@ -67,7 +67,7 @@ const Showcase = () => {
       haptics: true,
     })
 
-  const showStacked = () => {
+  const showStacked = (position: 'top' | 'bottom') => {
     const items: { type: AlertToastType; msg: string }[] = [
       { type: 'success', msg: 'Saved to your library' },
       { type: 'info', msg: 'Syncing in the background' },
@@ -79,12 +79,28 @@ const Showcase = () => {
           showToast(it.msg, {
             type: it.type,
             presentation: 'stacked',
+            position,
             duration: 0,
           }),
         i * 350
       )
     )
   }
+
+  const showBothEdges = () => {
+    showToast('I stay at the bottom', { type: 'info', position: 'bottom', duration: 8000 })
+    showToast('I stay at the top', { type: 'success', position: 'top', duration: 8000 })
+  }
+
+  const showInOrder = () =>
+    ['First', 'Second', 'Third'].forEach((title) =>
+      showToast('Shown in call order', {
+        title,
+        type: 'info',
+        position: 'top',
+        duration: 8000,
+      })
+    )
 
   const showHoldToPause = () =>
     showToast('Press and hold me — the timer pauses while held.', {
@@ -145,9 +161,33 @@ const Showcase = () => {
         <ListRow
           icon="🍞"
           title="Stacked deck"
-          subtitle="Fire 3 sticky toasts — tap to expand (iOS)"
+          subtitle="Fire 3 sticky toasts — tap to expand"
           accent={t.warning}
-          onPress={showStacked}
+          onPress={() => showStacked('bottom')}
+        />
+        <Divider />
+        <ListRow
+          icon="🔝"
+          title="Stacked deck at the top"
+          subtitle="The same deck, anchored to the top edge"
+          accent={t.warning}
+          onPress={() => showStacked('top')}
+        />
+        <Divider />
+        <ListRow
+          icon="↕️"
+          title="Top and bottom together"
+          subtitle="Each toast keeps its own position"
+          accent={t.primary}
+          onPress={showBothEdges}
+        />
+        <Divider />
+        <ListRow
+          icon="🔢"
+          title="Three at once"
+          subtitle="Called back to back, shown in call order"
+          accent={t.info}
+          onPress={showInOrder}
         />
         <Divider />
         <ListRow

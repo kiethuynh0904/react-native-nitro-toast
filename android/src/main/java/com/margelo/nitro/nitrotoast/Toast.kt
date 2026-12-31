@@ -17,11 +17,14 @@ data class Toast(
     val id: String,
     val message: String,
     val config: NitroToastConfig,
-    var offsetX: Float = 0f,
-    var isVisible: Boolean = false,
-    var isPaused: Boolean = false,
-    var isUpdating: Boolean = false,
+    val isVisible: Boolean = false,
+    val isUpdating: Boolean = false,
+    /** The exit animation is playing; the toast is dropped when it ends. */
+    val isRemoving: Boolean = false,
 ) {
+    /** Whether this toast belongs to the stacked deck at [position]. */
+    fun isInDeck(position: PositionToastType): Boolean = config.presentation == PresentationToastType.STACKED && config.position == position
+
     val backgroundColor: Color
         get() =
             config.backgroundColor?.toColorOrNull() ?: when (config.type) {

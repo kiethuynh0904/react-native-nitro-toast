@@ -1,0 +1,8 @@
+# Run with the device in dark mode; the toast title must be readable.
+appId: ${APP_ID}
+---
+- launchApp
+- tapOn: Showcase
+- tapOn: Success
+- assertVisible: Operation completed successfully!
+- takeScreenshot: 7-dark
