@@ -26,7 +26,8 @@ case "$platform" in
     ;;
 esac
 
-cd "$root/screenshots"
+# Maestro keeps screenshots and logs in its home folder; collect them even on failure.
+trap 'cp -R "$HOME/.maestro/tests/." "$root/screenshots/" || true' EXIT
 maestro test -e APP_ID="$app_id" "$flows/toasts.yaml"
 dark_mode
 maestro test -e APP_ID="$app_id" "$flows/dark.yaml"

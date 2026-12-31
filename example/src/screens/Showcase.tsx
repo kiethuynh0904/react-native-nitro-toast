@@ -107,7 +107,7 @@ const Showcase = () => {
       title: 'Hold to pause',
       type: 'info',
       position: 'bottom',
-      duration: 4000,
+      duration: 8000,
       haptics: true,
     })
 

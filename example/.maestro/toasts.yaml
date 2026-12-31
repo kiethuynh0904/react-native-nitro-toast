@@ -30,14 +30,14 @@ appId: ${APP_ID}
     notVisible: I stay at the top
     timeout: 20000
 
-# Holding a toast past its duration keeps it on screen.
+# Holding a toast past its 8 s duration keeps it on screen.
 - scrollUntilVisible:
     element: Hold to pause
 - tapOn: Hold to pause
 - swipe:
     start: 50%, 91%
     end: 50%, 91%
-    duration: 8000
+    duration: 10000
 - assertVisible: Press and hold me.*
 - takeScreenshot: 3-held
 - extendedWaitUntil:
