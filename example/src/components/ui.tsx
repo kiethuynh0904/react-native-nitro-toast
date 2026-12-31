@@ -17,6 +17,7 @@ export function Screen({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets()
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: t.bg }}
       contentContainerStyle={{
         padding: spacing.lg,
