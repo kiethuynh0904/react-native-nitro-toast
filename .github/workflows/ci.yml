@@ -154,8 +154,13 @@ jobs:
           if-no-files-found: ignore
 
   ios:
-    name: Build & test iOS example
-    runs-on: macos-15
+    name: Build & test iOS example (${{ matrix.os }})
+    # SwiftUI handles touches differently on iOS 18 and iOS 26, so test both.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/example/Gemfile
@@ -226,6 +231,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots-ios
+          name: screenshots-ios-${{ matrix.os }}
           path: screenshots
           if-no-files-found: ignore

@@ -18,6 +18,7 @@ case "$platform" in
     app_id=org.reactjs.native.example.example
     device=$(xcrun simctl list devices available --json |
       jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid')
+    xcrun simctl list devices | grep -B30 "$device" | grep -E "^--|$device"
     xcrun simctl boot "$device"
     xcrun simctl bootstatus "$device"
     xcrun simctl install "$device" "$root/example/ios/build/Build/Products/Release-iphonesimulator/example.app"

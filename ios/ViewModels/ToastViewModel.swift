@@ -57,6 +57,16 @@ class ToastViewModel: ObservableObject {
         }
     }
 
+    /// Frames of the toasts on screen, in window coordinates. Not published: only
+    /// `PassthroughWindow` reads it, and no view depends on it.
+    var toastFrames: [CGRect] = []
+
+    /// Whether the toast window should take a touch at this point. An expanded deck
+    /// covers the screen with a backdrop that collapses it.
+    func isTouchable(at point: CGPoint) -> Bool {
+        expandedPosition != nil || toastFrames.contains { $0.contains(point) }
+    }
+
     private func collapseEmptyDeck() {
         guard let position = expandedPosition else { return }
         if toasts(.stacked, at: position).isEmpty { expandedPosition = nil }
@@ -278,6 +288,7 @@ class ToastViewModel: ObservableObject {
             self.toastWindow?.isHidden = true
             self.toastWindow?.rootViewController = nil
             self.toastWindow = nil
+            self.toastFrames = []
         }
     }
 

@@ -57,14 +57,17 @@ private struct ToastsView: View {
                     }
             }
 
-            if #available(iOS 16.0, *) {
-                animatedLayoutBody
-            } else {
-                legacyBody
+            // Only the deck is inset, so the backdrop reaches the screen edge.
+            Group {
+                if #available(iOS 16.0, *) {
+                    animatedLayoutBody
+                } else {
+                    legacyBody
+                }
             }
+            .padding(isTop ? .top : .bottom, 15 + edgeOffset)
         }
         .animation(.bouncy, value: isExpanded)
-        .padding(isTop ? .top : .bottom, 15 + edgeOffset)
     }
 
     // MARK: - Shared toast rows (no layout, just row content)
@@ -250,6 +253,7 @@ private struct ToastView: View {
                 .shadow(color: .black.opacity(0.06), radius: 2, x: 1, y: 3)
         }
         .contentShape(Capsule())
+        .reportsToastFrame()
         // Without a handler this gesture is off, so the deck receives the tap.
         .gesture(
             TapGesture().onEnded { toast.config.onPress?() },

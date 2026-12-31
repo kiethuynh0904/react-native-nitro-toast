@@ -14,5 +14,29 @@ struct ToastRootView: View {
             ToastStackView(position: .top)
             ToastStackView(position: .bottom)
         }
+        .onPreferenceChange(ToastFramesKey.self) { frames in
+            MainActor.assumeIsolated {
+                ToastViewModel.shared.toastFrames = frames
+            }
+        }
+    }
+}
+
+private struct ToastFramesKey: PreferenceKey {
+    static let defaultValue: [CGRect] = []
+
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+extension View {
+    /// Reports this view's frame so that `PassthroughWindow` lets it take touches.
+    func reportsToastFrame() -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: ToastFramesKey.self, value: [proxy.frame(in: .global)])
+            }
+        }
     }
 }

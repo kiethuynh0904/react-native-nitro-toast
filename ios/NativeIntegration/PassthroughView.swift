@@ -16,6 +16,11 @@ import UIKit
 /// Helps ensure touch events work correctly when integrating with React Native.
 class PassthroughWindow: UIWindow {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        if #available(iOS 26, *) {
+            // SwiftUI draws into layers here, so there are no subviews to look for.
+            // The toasts report where they are instead.
+            return ToastViewModel.shared.isTouchable(at: point)
+        }
         if #available(iOS 18, *) {
             guard let root = rootViewController?.view else { return false }
             let hit = Self._hitTest(point, with: event, in: subviews.count > 1 ? self : root)

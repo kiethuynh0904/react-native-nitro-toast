@@ -34,6 +34,8 @@ target 'example' do
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.6'
+        # fmt 11.0.2 (React Native 0.79) does not compile as C++20 on recent Xcode versions.
+        config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17' if target.name == 'fmt'
       end
     end
   end
