@@ -10,35 +10,26 @@ import SwiftUI
 struct ToastListView: View {
     @ObservedObject var viewModel = ToastViewModel.shared
 
-    private var isTop: Bool { viewModel.toasts.first?.config.position == .top }
-    private var edgeOffset: CGFloat { CGFloat(viewModel.toasts.first?.config.offset ?? 0) }
+    let position: PositionToastType
+
+    private var toasts: [Toast] { viewModel.toasts(.alert, at: position) }
+    private var edgeOffset: CGFloat { CGFloat(toasts.first?.config.offset ?? 0) }
 
     var body: some View {
         VStack {
-            if viewModel.toasts.first?.config.position == .top {
-                ForEach(viewModel.toasts) { toast in
-                    ToastRow(
-                        toast: toast, position: .top,
-                        onRemove: {
-                            viewModel.dismiss(toast.id)
-                        }
-                    )
-                }
-                Spacer()
-            } else {
-                Spacer()
-                ForEach(viewModel.toasts) { toast in
-                    ToastRow(
-                        toast: toast, position: .bottom,
-                        onRemove: {
-                            viewModel.dismiss(toast.id)
-                        }
-                    )
-                }
+            if position == .bottom { Spacer() }
+            ForEach(toasts) { toast in
+                ToastRow(
+                    toast: toast, position: position,
+                    onRemove: {
+                        viewModel.dismiss(toast.id)
+                    }
+                )
             }
+            if position == .top { Spacer() }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(isTop ? .top : .bottom, 15 + edgeOffset)
+        .padding(position == .top ? .top : .bottom, 15 + edgeOffset)
     }
 }
 

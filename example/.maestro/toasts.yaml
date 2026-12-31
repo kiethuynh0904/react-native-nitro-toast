@@ -1,0 +1,75 @@
+# Checks toast placement, order and gestures on a simulator or emulator.
+# Run: maestro test -e APP_ID=<bundle id> example/.maestro/toasts.yaml
+appId: ${APP_ID}
+---
+- launchApp
+- tapOn:
+    id: Showcase
+
+# Toasts called back to back appear in call order.
+- scrollUntilVisible:
+    element:
+      id: Three at once
+- tapOn:
+    id: Three at once
+- assertVisible:
+    text: Second
+    below: First
+- assertVisible:
+    text: Third
+    below: Second
+- takeScreenshot: 1-call-order
+- extendedWaitUntil:
+    notVisible: Third
+    timeout: 20000
+
+# Toasts with different positions keep their own place.
+- tapOn:
+    id: Top and bottom together
+- assertVisible:
+    text: I stay at the bottom
+    below: I stay at the top
+- takeScreenshot: 2-both-edges
+- extendedWaitUntil:
+    notVisible: I stay at the top
+    timeout: 20000
+
+# Holding a toast past its 8 s duration keeps it on screen.
+- scrollUntilVisible:
+    element:
+      id: Hold to pause
+- tapOn:
+    id: Hold to pause
+- assertVisible: Press and hold me.*
+- swipe:
+    start: 50%, 93%
+    end: 50%, 93%
+    duration: 10000
+- assertVisible: Press and hold me.*
+- takeScreenshot: 3-held
+- extendedWaitUntil:
+    notVisible: Press and hold me.*
+    timeout: 20000
+
+# A deck can sit at the top. Expanded, the newest toast stays next to the edge.
+- tapOn:
+    id: Stacked deck at the top
+- assertVisible: Storage almost full
+- takeScreenshot: 4-top-deck
+- tapOn: Storage almost full
+- assertVisible:
+    text: Saved to your library
+    below: Syncing in the background
+- takeScreenshot: 5-top-deck-expanded
+
+- stopApp
+- launchApp
+- tapOn:
+    id: Showcase
+- scrollUntilVisible:
+    element:
+      id: Stacked deck
+- tapOn:
+    id: Stacked deck
+- assertVisible: Storage almost full
+- takeScreenshot: 6-bottom-deck

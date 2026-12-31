@@ -111,6 +111,7 @@ re-exported unless intentional, and all public exports carry explicit types.
 | `NativeIntegration/HybridNitroToast.swift` | Nitro entry point; hops to the main thread |
 | `ViewModels/ToastViewModel.swift` | `@MainActor` singleton; owns the `UIWindow` and `[Toast]` state |
 | `NativeIntegration/PassthroughView.swift` | `UIWindow` subclass that lets touches fall through to the app |
+| `Views/ToastRootView.swift` | Window root: one layer per presentation and position |
 | `Views/ToastListView.swift` | Alert-mode SwiftUI rendering |
 | `Views/ToastStackView.swift` | Stacked-mode SwiftUI rendering |
 | `Views/ToastIconView.swift` | Icon renderer (predefined types + custom `iconUri`) |
@@ -125,7 +126,8 @@ re-exported unless intentional, and all public exports carry explicit types.
 2. `ToastViewModel.shared.present()` runs on the main actor. If no toast window
    exists yet, it lazily creates a `PassthroughWindow` at `windowLevel: .alert + 1`
    and hosts a SwiftUI view in it — so toasts float above the entire app, including
-   modals, without blocking touches.
+   modals, without blocking touches. Toasts requested while the window is still
+   attaching are queued and shown in call order.
 3. The view model appends to its `@Published var toasts` array and starts an async
    countdown task for auto-dismiss.
 4. On dismiss (timeout or explicit `dismiss(toastId:)`), the toast is removed from
@@ -155,15 +157,15 @@ Because the id is returned synchronously before the UI work runs, the JS
 1. `HybridNitroToast.show()` is called on the Nitro thread. It resolves a `toastId`
    (caller-provided or a fresh `UUID`), then grabs the current `Activity` from
    `NitroModules.applicationContext` and delegates to `ToastManager.show(...)`.
-2. `ToastManager.ensureToastContainer()` attaches a `ComposeView` to the activity's
-   `window.decorView` if one isn't already present — this is the overlay surface that
-   hosts all toasts.
-3. A coroutine runs `handleToastLifecycle()`: it waits one frame (~16ms) before
-   marking the toast visible (so the enter animation runs), then auto-dismisses after
-   the configured duration.
-4. On dismiss, `removeWithAnimation()` animates the toast out and removes it from
-   state; when the list is empty the `ComposeView` container is detached from
-   `decorView`.
+2. `ToastManager` moves the call to the main thread, where all of its state lives.
+   `ensureToastContainer()` attaches a `ComposeView` to the current activity's
+   `window.decorView`, replacing one that belongs to an earlier activity.
+3. A coroutine runs `runLifecycle()`: it waits one frame (~16ms) before marking the
+   toast visible (so the enter animation runs), then auto-dismisses after the
+   configured duration. The countdown pauses while the toast is held or its deck is
+   expanded.
+4. On dismiss, `startRemoval()` animates the toast out and removes it from state;
+   when the list is empty the `ComposeView` container is detached from `decorView`.
 
 State is held in a `MutableStateFlow`-backed list inside `ToastManager`, which the
 Compose tree observes — the Kotlin analogue of iOS's `@Published` array.
@@ -171,6 +173,9 @@ Compose tree observes — the Kotlin analogue of iOS's `@Published` array.
 ---
 
 ## Cross-platform symmetry
+
+Toasts are grouped by `presentation` and `position`, and each group is laid out on its
+own, so toasts with different settings can be on screen together.
 
 Both platforms follow the same shape, which makes the codebase easy to reason about:
 
@@ -180,7 +185,7 @@ Both platforms follow the same shape, which makes the codebase easy to reason ab
 | Singleton state owner | `ToastViewModel.shared` | `object ToastManager` |
 | Overlay surface | dedicated `PassthroughWindow` | `ComposeView` on `decorView` |
 | Reactive state | `@Published var toasts` | `MutableStateFlow` |
-| Threading | `DispatchQueue.main` / `@MainActor` | `runOnUiThread` / `Dispatchers.Main` |
+| Threading | `DispatchQueue.main` / `@MainActor` | `Dispatchers.Main` |
 | Auto-dismiss | async countdown task | coroutine lifecycle |
 | Touch passthrough | `PassthroughView` window | overlay added without intercepting input |
 

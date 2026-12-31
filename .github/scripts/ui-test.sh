@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Installs the release build of the example app on the running emulator, or on a
+# simulator it boots, and runs the Maestro flows. Usage: ui-test.sh android|ios
+set -euo pipefail
+
+platform=$1
+root=$(cd "$(dirname "$0")/../.." && pwd)
+flows="$root/example/.maestro"
+mkdir -p "$root/screenshots"
+
+case "$platform" in
+  android)
+    app_id=com.example
+    adb install -r "$root/example/android/app/build/outputs/apk/release/app-release.apk"
+    dark_mode() { adb shell cmd uimode night yes; }
+    ;;
+  ios)
+    app_id=org.reactjs.native.example.example
+    device=$(xcrun simctl list devices available --json |
+      jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid')
+    xcrun simctl boot "$device"
+    xcrun simctl bootstatus "$device"
+    xcrun simctl install "$device" "$root/example/ios/build/Build/Products/Release-iphonesimulator/example.app"
+    dark_mode() { xcrun simctl ui "$device" appearance dark; }
+    # A freshly booted simulator on a hosted runner can take minutes to start the driver.
+    export MAESTRO_DRIVER_STARTUP_TIMEOUT=900000
+    ;;
+esac
+
+# Maestro keeps screenshots and logs in its home folder; collect them even on failure.
+finish() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "Elements on screen when the flow failed:"
+    maestro hierarchy | jq -c '.. | objects | .attributes? // empty | {text, accessibilityText, bounds} | select(.text != "" or .accessibilityText != "")' || true
+  fi
+  cp -R "$HOME/.maestro/tests/." "$root/screenshots/" || true
+}
+trap finish EXIT
+maestro test -e APP_ID="$app_id" "$flows/toasts.yaml"
+dark_mode
+maestro test -e APP_ID="$app_id" "$flows/dark.yaml"

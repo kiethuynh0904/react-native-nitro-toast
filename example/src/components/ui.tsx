@@ -17,6 +17,7 @@ export function Screen({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets()
   return (
     <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: t.bg }}
       contentContainerStyle={{
         padding: spacing.lg,
@@ -211,6 +212,7 @@ export function ListRow({
   const t = useTheme()
   return (
     <Pressable
+      testID={title}
       onPress={onPress}
       style={({ pressed }) => [styles.listRow, { opacity: pressed ? 0.7 : 1 }]}
     >

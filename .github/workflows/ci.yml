@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  MAESTRO_VERSION: 2.14.0
+
 # A newer push to the same PR cancels the run it replaces.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
@@ -69,7 +72,7 @@ jobs:
           fi
 
   android:
-    name: Build Android example
+    name: Build & test Android example
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -110,12 +113,48 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
 
       # One ABI is enough to prove that the Kotlin and C++ code compiles.
+      # Release builds configure CMake before the codegen output it reads exists.
+      - name: Generate codegen artifacts
+        working-directory: example/android
+        run: ./gradlew generateCodegenArtifactsFromSchema --no-daemon
+
+      # A release build bundles the JS, so the UI test needs no Metro server.
       - name: Build
         working-directory: example/android
-        run: ./gradlew :app:assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: UI test on an emulator
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: bash .github/scripts/ui-test.sh android
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-android
+          path: screenshots
+          if-no-files-found: ignore
 
   ios:
-    name: Build iOS example
+    name: Build & test iOS example
     runs-on: macos-15
     timeout-minutes: 90
     env:
@@ -134,6 +173,12 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
+
+      - name: Use Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
 
       - name: Use Ruby
         uses: ruby/setup-ruby@v1
@@ -160,10 +205,27 @@ jobs:
           xcodebuild build \
             -workspace example.xcworkspace \
             -scheme example \
-            -configuration Debug \
+            -configuration Release \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: UI test on a simulator
+        run: bash .github/scripts/ui-test.sh ios
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-ios
+          path: screenshots
+          if-no-files-found: ignore

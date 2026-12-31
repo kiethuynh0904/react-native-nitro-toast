@@ -13,6 +13,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -64,10 +66,22 @@ fun draggableToast(
                 Modifier
                     .offset { IntOffset(0, animatedOffsetY.toInt()) }
                     .pointerInput(Unit) {
+                        // Pause auto-dismiss from touch down to release. Nothing is
+                        // consumed, so drags and taps still reach their own handlers.
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false)
+                            onPaused(true)
+                            try {
+                                do {
+                                    val event = awaitPointerEvent()
+                                } while (event.changes.any { it.pressed })
+                            } finally {
+                                onPaused(false)
+                            }
+                        }
+                    }.pointerInput(toast.config.position) {
                         detectVerticalDragGestures(
-                            onDragStart = {
-//                            onPaused(true)
-                            },
+                            onDragCancel = { offsetY = 0f },
                             onVerticalDrag = { _, dragAmount ->
                                 offsetY += dragAmount
                                 offsetY =
@@ -77,7 +91,6 @@ fun draggableToast(
                                     }
                             },
                             onDragEnd = {
-//                            onPaused(false)
                                 val threshold = 50f
                                 val shouldDismiss =
                                     when (toast.config.position) {

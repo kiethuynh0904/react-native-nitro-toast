@@ -81,3 +81,6 @@ lib/
 .claude/
 
 docs/internal
+
+# UI test output
+screenshots/
