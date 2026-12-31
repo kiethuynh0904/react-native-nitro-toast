@@ -22,12 +22,21 @@ case "$platform" in
     xcrun simctl bootstatus "$device"
     xcrun simctl install "$device" "$root/example/ios/build/Build/Products/Release-iphonesimulator/example.app"
     dark_mode() { xcrun simctl ui "$device" appearance dark; }
-    export MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
+    # A freshly booted simulator on a hosted runner can take minutes to start the driver.
+    export MAESTRO_DRIVER_STARTUP_TIMEOUT=900000
     ;;
 esac
 
 # Maestro keeps screenshots and logs in its home folder; collect them even on failure.
-trap 'cp -R "$HOME/.maestro/tests/." "$root/screenshots/" || true' EXIT
+finish() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "Elements on screen when the flow failed:"
+    maestro hierarchy | jq -c '.. | objects | .attributes? // empty | {text, accessibilityText, bounds} | select(.text != "" or .accessibilityText != "")' || true
+  fi
+  cp -R "$HOME/.maestro/tests/." "$root/screenshots/" || true
+}
+trap finish EXIT
 maestro test -e APP_ID="$app_id" "$flows/toasts.yaml"
 dark_mode
 maestro test -e APP_ID="$app_id" "$flows/dark.yaml"
