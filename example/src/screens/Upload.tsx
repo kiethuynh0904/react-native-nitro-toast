@@ -1,8 +1,8 @@
-import React, {useState} from 'react'
-import {StyleSheet, Text, View} from 'react-native'
-import {showToastPromise} from 'react-native-nitro-toast'
-import {Button, Header, Icon, Screen} from '../components/ui'
-import {useTheme} from '../theme'
+import React, { useState } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import { showToastPromise } from 'react-native-nitro-toast'
+import { Button, Header, Icon, Screen } from '../components/ui'
+import { useTheme } from '../theme'
 
 /** Stands in for a real upload. */
 const sendPhotos = (isOnline: boolean) =>
@@ -10,7 +10,7 @@ const sendPhotos = (isOnline: boolean) =>
     setTimeout(
       () =>
         isOnline ? resolve(24) : reject(new Error('The connection was lost')),
-      2000,
+      2000
     )
   })
 
@@ -32,14 +32,14 @@ const Upload = () => {
         {
           position: 'top',
           haptics: true,
-          loading: {title: 'Uploading'},
-          success: {title: 'Uploaded'},
+          loading: { title: 'Uploading' },
+          success: { title: 'Uploaded' },
           error: {
             title: 'Upload stopped',
             duration: 8000,
-            action: {label: 'Retry', onPress: () => upload(true)},
+            action: { label: 'Retry', onPress: () => upload(true) },
           },
-        },
+        }
       )
     } catch {
       // The toast already reports the failure.
@@ -50,26 +50,29 @@ const Upload = () => {
 
   return (
     <Screen header={<Header title="Upload" />} style={styles.content}>
-      <View style={[styles.album, {backgroundColor: t.well}]}>
+      <View style={[styles.album, { backgroundColor: t.well }]}>
         <View>
           <View
             style={[
               styles.photo,
               styles.photoBehind,
-              {backgroundColor: t.line},
+              { backgroundColor: t.line },
             ]}
           />
           <View
             style={[
               styles.photo,
-              {backgroundColor: t.card, borderColor: t.line},
-            ]}>
+              { backgroundColor: t.card, borderColor: t.line },
+            ]}
+          >
             <Icon name="mountain-sun" size={44} color={t.muted} />
           </View>
         </View>
         <View>
-          <Text style={[styles.albumTitle, {color: t.text}]}>Da Lat trip</Text>
-          <Text style={[styles.albumDetail, {color: t.muted}]}>
+          <Text style={[styles.albumTitle, { color: t.text }]}>
+            Da Lat trip
+          </Text>
+          <Text style={[styles.albumDetail, { color: t.muted }]}>
             24 photos, 86 MB
           </Text>
         </View>
@@ -91,7 +94,7 @@ const Upload = () => {
 }
 
 const styles = StyleSheet.create({
-  content: {paddingTop: 16, gap: 8},
+  content: { paddingTop: 24, gap: 8 },
   album: {
     height: 320,
     marginBottom: 12,
@@ -109,9 +112,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  photoBehind: {position: 'absolute', top: -14, left: 16},
-  albumTitle: {fontSize: 16, fontWeight: '600', textAlign: 'center'},
-  albumDetail: {marginTop: 2, fontSize: 14, textAlign: 'center'},
+  photoBehind: { position: 'absolute', top: -14, left: 16 },
+  albumTitle: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
+  albumDetail: { marginTop: 2, fontSize: 14, textAlign: 'center' },
 })
 
 export default Upload

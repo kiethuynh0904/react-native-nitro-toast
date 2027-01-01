@@ -1,10 +1,10 @@
-import React, {useState} from 'react'
-import {Pressable, StyleSheet} from 'react-native'
-import {dismissToast, showToast} from 'react-native-nitro-toast'
-import {Header, Icon, PersonRow, Screen} from '../components/ui'
-import {useTheme} from '../theme'
+import React, { useState } from 'react'
+import { Pressable, StyleSheet } from 'react-native'
+import { dismissToast, showToast } from 'react-native-nitro-toast'
+import { Header, Icon, PersonRow, Screen } from '../components/ui'
+import { useTheme } from '../theme'
 
-type Mail = {id: string; initials: string; from: string; subject: string}
+type Mail = { id: string; initials: string; from: string; subject: string }
 
 const inbox: readonly Mail[] = [
   {
@@ -37,23 +37,39 @@ const inbox: readonly Mail[] = [
     from: 'City Bikes',
     subject: 'Your October rides',
   },
-  {id: 'sofa', initials: 'HD', from: 'Ha Do', subject: 'Re: the blue sofa'},
+  { id: 'sofa', initials: 'HD', from: 'Ha Do', subject: 'Re: the blue sofa' },
 ]
 
-const newMail: Mail = {
-  id: 'keys',
-  initials: 'MO',
-  from: 'Mira Okafor',
-  subject: 'The keys are at the front desk',
-}
+const newMails: readonly Mail[] = [
+  {
+    id: 'keys',
+    initials: 'MO',
+    from: 'Mira Okafor',
+    subject: 'The keys are at the front desk',
+  },
+  {
+    id: 'tickets',
+    initials: 'NL',
+    from: 'Night Line',
+    subject: 'Your tickets for Friday',
+  },
+  {
+    id: 'recipe',
+    initials: 'PS',
+    from: 'Priya Shah',
+    subject: 'The soup recipe you asked for',
+  },
+]
+
+const isNew = (id: string) => newMails.some((mail) => mail.id === id)
 
 const Inbox = () => {
   const t = useTheme()
   const [archived, setArchived] = useState<readonly string[]>([])
   const [hasNewMail, setHasNewMail] = useState(false)
 
-  const mails = (hasNewMail ? [newMail, ...inbox] : inbox).filter(
-    (mail) => !archived.includes(mail.id),
+  const mails = (hasNewMail ? [...newMails, ...inbox] : inbox).filter(
+    (mail) => !archived.includes(mail.id)
   )
 
   const archive = (mail: Mail) => {
@@ -73,14 +89,14 @@ const Inbox = () => {
 
   const getMail = () => {
     setHasNewMail(false)
-    setArchived((ids) => ids.filter((id) => id !== newMail.id))
-    const toastId = showToast(newMail.subject, {
+    setArchived((ids) => ids.filter((id) => !isNew(id)))
+    const toastId = showToast('The keys are at the front desk', {
       toastId: 'new-mail',
       type: 'info',
-      title: newMail.from,
+      title: 'Mira Okafor',
       position: 'top',
       duration: 6000,
-      badgeCount: 3,
+      badgeCount: newMails.length,
       haptics: true,
       onPress: () => {
         setHasNewMail(true)
@@ -92,25 +108,31 @@ const Inbox = () => {
   return (
     <Screen
       header={
-        <Header title="Inbox" action={{label: 'Get mail', onPress: getMail}} />
+        <Header
+          title="Inbox"
+          action={{ label: 'Get mail', onPress: getMail }}
+        />
       }
-      style={styles.content}>
+      style={styles.content}
+    >
       {mails.map((mail) => (
         <PersonRow
           key={mail.id}
           initials={mail.initials}
           title={mail.from}
           subtitle={mail.subject}
-          isHighlighted={mail.id === newMail.id}>
+          isHighlighted={isNew(mail.id)}
+        >
           <Pressable
             testID={`Archive ${mail.from}`}
             accessibilityRole="button"
             accessibilityLabel={`Archive ${mail.from}`}
             onPress={() => archive(mail)}
-            style={({pressed}) => [
+            style={({ pressed }) => [
               styles.archive,
-              pressed && {backgroundColor: t.well},
-            ]}>
+              pressed && { backgroundColor: t.well },
+            ]}
+          >
             <Icon name="box-archive" color={t.muted} />
           </Pressable>
         </PersonRow>
@@ -120,7 +142,7 @@ const Inbox = () => {
 }
 
 const styles = StyleSheet.create({
-  content: {paddingHorizontal: 0},
+  content: { paddingHorizontal: 0 },
   archive: {
     width: 48,
     height: 48,

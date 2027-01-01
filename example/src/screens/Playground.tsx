@@ -1,4 +1,4 @@
-import React, {useState} from 'react'
+import React, { useState } from 'react'
 import {
   Platform,
   Pressable,
@@ -15,33 +15,42 @@ import {
   type PositionToastType,
   type PresentationToastType,
 } from 'react-native-nitro-toast'
-import {useNavigation} from '@react-navigation/native'
+import { useNavigation } from '@react-navigation/native'
 import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
-import {ToastPreview} from '../components/ToastPreview'
-import {Button, Header, OptionRow, Screen, SectionTitle} from '../components/ui'
-import {demoFonts, typeColors, useTheme} from '../theme'
+import { accentColor, ToastPreview } from '../components/ToastPreview'
+import {
+  Button,
+  Header,
+  OptionRow,
+  Screen,
+  SectionTitle,
+} from '../components/ui'
+import { demoFonts, typeColors, useTheme } from '../theme'
 
-const types: readonly {value: AlertToastType; label: string; title: string}[] =
-  [
-    {value: 'success', label: 'Success', title: 'Saved'},
-    {value: 'error', label: 'Error', title: 'Not saved'},
-    {value: 'info', label: 'Info', title: 'Good to know'},
-    {value: 'warning', label: 'Warning', title: 'Check this'},
-    {value: 'loading', label: 'Loading', title: 'Saving'},
-    {value: 'default', label: 'Default', title: 'Notice'},
-  ]
+const types: readonly {
+  value: AlertToastType
+  label: string
+  title: string
+}[] = [
+  { value: 'success', label: 'Success', title: 'Saved' },
+  { value: 'error', label: 'Error', title: 'Not saved' },
+  { value: 'info', label: 'Info', title: 'Good to know' },
+  { value: 'warning', label: 'Warning', title: 'Check this' },
+  { value: 'loading', label: 'Loading', title: 'Saving' },
+  { value: 'default', label: 'Default', title: 'Notice' },
+]
 
-const colors: readonly {value?: string; label: string}[] = [
-  {label: 'Default'},
-  {value: '#4338CA', label: 'Indigo'},
-  {value: '#9D174D', label: 'Plum'},
-  {value: '#115E59', label: 'Teal'},
-  {value: '#334155', label: 'Slate'},
+const colors: readonly { value?: string; label: string }[] = [
+  { label: 'Default' },
+  { value: '#4338CA', label: 'Indigo' },
+  { value: '#9D174D', label: 'Plum' },
+  { value: '#115E59', label: 'Teal' },
+  { value: '#334155', label: 'Slate' },
 ]
 
 const offOn = [
-  {label: 'Off', value: false},
-  {label: 'On', value: true},
+  { label: 'Off', value: false },
+  { label: 'On', value: true },
 ] as const
 
 /** The call that shows the toast. Functions and the icon path are shortened to names. */
@@ -50,14 +59,14 @@ function toCode(message: string, config: Partial<NitroToastConfig>): string {
     if (typeof value === 'string') return `'${value.replace(/['\\]/g, '\\$&')}'`
     if (typeof value === 'object' && value !== null) {
       const fields = Object.entries(value).map(([key, field]) =>
-        typeof field === 'function' ? key : `${key}: ${print(field)}`,
+        typeof field === 'function' ? key : `${key}: ${print(field)}`
       )
       return `{ ${fields.join(', ')} }`
     }
     return String(value)
   }
   const lines = Object.entries(config).map(([key, value]) =>
-    key === 'iconUri' ? '  iconUri,' : `  ${key}: ${print(value)},`,
+    key === 'iconUri' ? '  iconUri,' : `  ${key}: ${print(value)},`
   )
   return [`showToast(${print(message)}, {`, ...lines, '})'].join('\n')
 }
@@ -84,6 +93,8 @@ const Playground = () => {
 
   const title =
     customTitle.trim() || types.find((option) => option.value === type)?.title
+  // A toast at the bottom stays clear of the pinned button.
+  const edgeOffset = offset ?? (position === 'bottom' ? 64 : 0)
   const message = customMessage.trim() || 'Your changes are live.'
 
   const iconUri = hasCustomIcon
@@ -91,31 +102,31 @@ const Playground = () => {
         'solid',
         'face-smile',
         20,
-        color || t.dark ? '#FFFFFF' : '#14171C',
+        color ? '#FFFFFF' : accentColor(type, t.dark)
       )?.uri
     : undefined
 
   // Only what differs from the defaults, to keep the code short.
   const config: Partial<NitroToastConfig> = {
     type,
-    ...(presentation === 'alert' && {title}),
+    ...(presentation === 'alert' && { title }),
     position,
-    ...(presentation === 'stacked' && {presentation}),
+    ...(presentation === 'stacked' && { presentation }),
     ...(hasAction && {
       action: {
         label: 'Undo',
-        onPress: () => showToast('Undone', {type: 'info', position}),
+        onPress: () => showToast('Undone', { type: 'info', position }),
       },
     }),
-    ...(hasBadge && {badgeCount: 3}),
-    ...(color && {backgroundColor: color, useOverlay: false}),
-    ...(iconUri && {iconUri}),
-    ...(fontFamily && {fontFamily}),
-    ...(duration !== undefined && {duration}),
-    ...(haptics && {haptics}),
-    ...(offset !== undefined && {offset}),
-    ...(maxToasts !== undefined && {maxToasts}),
-    ...(maxWidth !== undefined && {maxWidth}),
+    ...(hasBadge && { badgeCount: 3 }),
+    ...(color && { backgroundColor: color, useOverlay: false }),
+    ...(iconUri && { iconUri }),
+    ...(fontFamily && { fontFamily }),
+    ...(duration !== undefined && { duration }),
+    ...(haptics && { haptics }),
+    ...(edgeOffset > 0 && { offset: edgeOffset }),
+    ...(maxToasts !== undefined && { maxToasts }),
+    ...(maxWidth !== undefined && { maxWidth }),
   }
 
   return (
@@ -123,8 +134,9 @@ const Playground = () => {
       header={<Header title="Playground" />}
       footer={
         <Button title="Show toast" onPress={() => showToast(message, config)} />
-      }>
-      <View style={[styles.well, {backgroundColor: t.well}]}>
+      }
+    >
+      <View style={[styles.well, { backgroundColor: t.well }]}>
         <ToastPreview
           type={type}
           title={presentation === 'alert' ? title : undefined}
@@ -134,6 +146,7 @@ const Playground = () => {
           color={color}
           icon={hasCustomIcon ? 'face-smile' : undefined}
           fontFamily={fontFamily}
+          hasCloseButton={presentation === 'stacked'}
         />
       </View>
 
@@ -145,7 +158,7 @@ const Playground = () => {
               key={option.value}
               testID={`Type: ${option.label}`}
               accessibilityRole="button"
-              accessibilityState={{selected: isSelected}}
+              accessibilityState={{ selected: isSelected }}
               onPress={() => setType(option.value)}
               style={[
                 styles.type,
@@ -153,14 +166,15 @@ const Playground = () => {
                   backgroundColor: t.card,
                   borderColor: isSelected ? t.ink : t.line,
                 },
-              ]}>
+              ]}
+            >
               <View
                 style={[
                   styles.dot,
-                  {backgroundColor: typeColors[option.value]},
+                  { backgroundColor: typeColors[option.value] },
                 ]}
               />
-              <Text style={[styles.typeLabel, {color: t.text}]}>
+              <Text style={[styles.typeLabel, { color: t.text }]}>
                 {option.label}
               </Text>
             </Pressable>
@@ -173,8 +187,8 @@ const Playground = () => {
         value={position}
         onChange={setPosition}
         options={[
-          {label: 'Top', value: 'top'},
-          {label: 'Bottom', value: 'bottom'},
+          { label: 'Top', value: 'top' },
+          { label: 'Bottom', value: 'bottom' },
         ]}
       />
       <OptionRow
@@ -182,8 +196,8 @@ const Playground = () => {
         value={presentation}
         onChange={setPresentation}
         options={[
-          {label: 'Alert', value: 'alert'},
-          {label: 'Stacked', value: 'stacked'},
+          { label: 'Alert', value: 'alert' },
+          { label: 'Stacked', value: 'stacked' },
         ]}
       />
       <OptionRow
@@ -199,7 +213,7 @@ const Playground = () => {
         options={offOn}
       />
       <View style={styles.colorRow}>
-        <Text style={[styles.label, {color: t.text}]}>Color</Text>
+        <Text style={[styles.label, { color: t.text }]}>Color</Text>
         <View style={styles.swatches}>
           {colors.map((option) => {
             const isSelected = option.value === color
@@ -209,14 +223,16 @@ const Playground = () => {
                 testID={`Color: ${option.label}`}
                 accessibilityRole="button"
                 accessibilityLabel={`Color: ${option.label}`}
-                accessibilityState={{selected: isSelected}}
+                accessibilityState={{ selected: isSelected }}
                 onPress={() => setColor(option.value)}
-                style={styles.swatchArea}>
+                style={styles.swatchArea}
+              >
                 <View
                   style={[
                     styles.ring,
-                    {borderColor: isSelected ? t.ink : 'transparent'},
-                  ]}>
+                    { borderColor: isSelected ? t.ink : 'transparent' },
+                  ]}
+                >
                   <View
                     style={[
                       styles.swatch,
@@ -238,8 +254,9 @@ const Playground = () => {
         selectable
         style={[
           styles.code,
-          {color: t.text, backgroundColor: t.card, borderColor: t.line},
-        ]}>
+          { color: t.text, backgroundColor: t.card, borderColor: t.line },
+        ]}
+      >
         {toCode(message, config)}
       </Text>
 
@@ -261,8 +278,8 @@ const Playground = () => {
         value={hasCustomIcon}
         onChange={setHasCustomIcon}
         options={[
-          {label: 'Type', value: false},
-          {label: 'Custom', value: true},
+          { label: 'Type', value: false },
+          { label: 'Custom', value: true },
         ]}
       />
       <OptionRow
@@ -270,9 +287,9 @@ const Playground = () => {
         value={fontFamily}
         onChange={setFontFamily}
         options={[
-          {label: 'System', value: undefined},
-          {label: 'Rubik', value: demoFonts.rubik},
-          {label: 'Delius', value: demoFonts.delius},
+          { label: 'System', value: undefined },
+          { label: 'Rubik', value: demoFonts.rubik },
+          { label: 'Delius', value: demoFonts.delius },
         ]}
       />
       <OptionRow
@@ -280,10 +297,10 @@ const Playground = () => {
         value={duration}
         onChange={setDuration}
         options={[
-          {label: 'Auto', value: undefined},
-          {label: '2 s', value: 2000},
-          {label: '8 s', value: 8000},
-          {label: 'Stay', value: 0},
+          { label: 'Auto', value: undefined },
+          { label: '2 s', value: 2000 },
+          { label: '8 s', value: 8000 },
+          { label: 'Stay', value: 0 },
         ]}
       />
       <OptionRow
@@ -297,9 +314,10 @@ const Playground = () => {
         value={offset}
         onChange={setOffset}
         options={[
-          {label: '0', value: undefined},
-          {label: '24', value: 24},
-          {label: '64', value: 64},
+          { label: 'Auto', value: undefined },
+          { label: '0', value: 0 },
+          { label: '24', value: 24 },
+          { label: '96', value: 96 },
         ]}
       />
       <OptionRow
@@ -307,9 +325,9 @@ const Playground = () => {
         value={maxToasts}
         onChange={setMaxToasts}
         options={[
-          {label: 'Any', value: undefined},
-          {label: '2', value: 2},
-          {label: '3', value: 3},
+          { label: 'Any', value: undefined },
+          { label: '2', value: 2 },
+          { label: '3', value: 3 },
         ]}
       />
       <OptionRow
@@ -317,9 +335,9 @@ const Playground = () => {
         value={maxWidth}
         onChange={setMaxWidth}
         options={[
-          {label: '480', value: undefined},
-          {label: '320', value: 320},
-          {label: '600', value: 600},
+          { label: '480', value: undefined },
+          { label: '320', value: 320 },
+          { label: '600', value: 600 },
         ]}
       />
       <Button
@@ -358,7 +376,7 @@ function Input({
       placeholderTextColor={t.muted}
       style={[
         styles.input,
-        {color: t.text, backgroundColor: t.card, borderColor: t.line},
+        { color: t.text, backgroundColor: t.card, borderColor: t.line },
       ]}
     />
   )
@@ -391,24 +409,24 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1.5,
   },
-  typeLabel: {fontSize: 14, fontWeight: '500'},
-  dot: {width: 10, height: 10, borderRadius: 5},
-  label: {fontSize: 15},
+  typeLabel: { fontSize: 14, fontWeight: '500' },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  label: { fontSize: 15 },
   colorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 56,
   },
-  swatches: {flexDirection: 'row', gap: 2},
+  swatches: { flexDirection: 'row', gap: 2, marginRight: -7 },
   swatchArea: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ring: {padding: 2, borderWidth: 2, borderRadius: 999},
-  swatch: {width: 26, height: 26, borderRadius: 13, borderWidth: 1},
+  ring: { padding: 2, borderWidth: 2, borderRadius: 999 },
+  swatch: { width: 26, height: 26, borderRadius: 13, borderWidth: 1 },
   code: {
     marginTop: 6,
     paddingHorizontal: 14,
@@ -416,7 +434,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
-    fontFamily: Platform.select({ios: 'Menlo', default: 'monospace'}),
+    fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
     fontSize: 12,
     lineHeight: 18,
   },
@@ -428,7 +446,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     fontSize: 15,
   },
-  dismiss: {marginTop: 16},
+  dismiss: { marginTop: 16 },
 })
 
 export default Playground

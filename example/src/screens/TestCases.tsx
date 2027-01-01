@@ -1,7 +1,7 @@
-import React, {useState} from 'react'
-import {Alert} from 'react-native'
-import {showToast, type ToastDismissReason} from 'react-native-nitro-toast'
-import {Header, ListRow, RowGroup, Screen} from '../components/ui'
+import React, { useState } from 'react'
+import { Alert } from 'react-native'
+import { showToast, type ToastDismissReason } from 'react-native-nitro-toast'
+import { Header, ListRow, RowGroup, Screen } from '../components/ui'
 
 /**
  * Edge cases for the UI tests in `.maestro`, which find rows by title. Features
@@ -17,11 +17,11 @@ const TestCases = () => {
         type: 'info',
         position: 'top',
         duration: 8000,
-      }),
+      })
     )
 
   const showBothEdges = () => {
-    showToast('I stay at the bottom', {type: 'info', duration: 8000})
+    showToast('I stay at the bottom', { type: 'info', duration: 8000 })
     showToast('I stay at the top', {
       type: 'success',
       position: 'top',
@@ -43,7 +43,7 @@ const TestCases = () => {
       action: {
         label: 'Undo',
         onPress: () =>
-          showToast('Message restored', {type: 'info', position: 'top'}),
+          showToast('Message restored', { type: 'info', position: 'top' }),
       },
       onDismiss: setLastReason,
     })
@@ -56,7 +56,7 @@ const TestCases = () => {
         position,
         duration: 0,
         onPress: () => Alert.alert('Toast tapped', message),
-      }),
+      })
     )
 
   return (

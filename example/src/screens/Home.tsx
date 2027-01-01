@@ -1,9 +1,15 @@
 import React from 'react'
-import {Pressable, StyleSheet, Text, View} from 'react-native'
-import {useNavigation} from '@react-navigation/native'
-import {showToast, type AlertToastType} from 'react-native-nitro-toast'
-import {Button, ListRow, RowGroup, Screen, SectionTitle} from '../components/ui'
-import {typeColors, useTheme} from '../theme'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
+import { showToast, type AlertToastType } from 'react-native-nitro-toast'
+import {
+  Button,
+  ListRow,
+  RowGroup,
+  Screen,
+  SectionTitle,
+} from '../components/ui'
+import { typeColors, useTheme } from '../theme'
 
 type Sample = {
   type: AlertToastType
@@ -55,17 +61,20 @@ const Home = () => {
       toastId: 'home-sample',
       type: sample.type,
       title: sample.title,
-      position: 'top',
+      position: 'bottom',
       duration: 3000,
       haptics: true,
     })
 
   return (
     <Screen style={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, {color: t.text}]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: t.text }]}
+      >
         Nitro Toast
       </Text>
-      <Text style={[styles.subtitle, {color: t.muted}]}>
+      <Text style={[styles.subtitle, { color: t.muted }]}>
         Native toasts for React Native
       </Text>
 
@@ -78,17 +87,21 @@ const Home = () => {
             accessibilityRole="button"
             accessibilityLabel={`Show ${sample.label.toLowerCase()} toast`}
             onPress={() => show(sample)}
-            style={({pressed}) => [
+            style={({ pressed }) => [
               styles.type,
               {
                 backgroundColor: pressed ? t.well : t.card,
                 borderColor: t.line,
               },
-            ]}>
+            ]}
+          >
             <View
-              style={[styles.dot, {backgroundColor: typeColors[sample.type]}]}
+              style={[styles.dot, { backgroundColor: typeColors[sample.type] }]}
             />
-            <Text numberOfLines={1} style={[styles.typeLabel, {color: t.text}]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.typeLabel, { color: t.text }]}
+            >
               {sample.label}
             </Text>
           </Pressable>
@@ -131,10 +144,10 @@ const Home = () => {
 }
 
 const styles = StyleSheet.create({
-  content: {paddingTop: 8},
-  title: {fontSize: 34, fontWeight: '700', letterSpacing: -1},
-  subtitle: {marginTop: 4, fontSize: 15},
-  types: {flexDirection: 'row', gap: 8},
+  content: { paddingTop: 8 },
+  title: { fontSize: 34, fontWeight: '700', letterSpacing: -1 },
+  subtitle: { marginTop: 4, fontSize: 15 },
+  types: { flexDirection: 'row', gap: 8 },
   type: {
     flex: 1,
     minHeight: 72,
@@ -144,9 +157,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  dot: {width: 12, height: 12, borderRadius: 6},
-  typeLabel: {fontSize: 12, fontWeight: '500'},
-  button: {marginTop: 16},
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  typeLabel: { fontSize: 12, fontWeight: '500' },
+  button: { marginTop: 16 },
 })
 
 export default Home

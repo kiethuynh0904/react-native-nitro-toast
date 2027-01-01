@@ -1,5 +1,5 @@
-import {useColorScheme} from 'react-native'
-import type {AlertToastType} from 'react-native-nitro-toast'
+import { useColorScheme } from 'react-native'
+import type { AlertToastType } from 'react-native-nitro-toast'
 
 export type Theme = {
   dark: boolean

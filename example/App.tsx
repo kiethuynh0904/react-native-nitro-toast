@@ -3,8 +3,8 @@
  */
 
 import React from 'react'
-import {StatusBar} from 'react-native'
-import {createNativeStackNavigator} from '@react-navigation/native-stack'
+import { StatusBar } from 'react-native'
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import {
   createStaticNavigation,
   DefaultTheme,
@@ -17,12 +17,12 @@ import Inbox from './src/screens/Inbox'
 import Playground from './src/screens/Playground'
 import TestCases from './src/screens/TestCases'
 import Upload from './src/screens/Upload'
-import {useTheme} from './src/theme'
+import { useTheme } from './src/theme'
 
 const RootStack = createNativeStackNavigator({
   // Screens draw their own header, see `Header` in src/components/ui.tsx.
-  screenOptions: {headerShown: false},
-  screens: {Home, Inbox, Upload, Activity, Playground, TestCases},
+  screenOptions: { headerShown: false },
+  screens: { Home, Inbox, Upload, Activity, Playground, TestCases },
 })
 
 type RootStackParamList = StaticParamList<typeof RootStack>
@@ -45,7 +45,7 @@ function App(): React.JSX.Element {
         backgroundColor={t.bg}
       />
       <Navigation
-        theme={{...base, colors: {...base.colors, background: t.bg}}}
+        theme={{ ...base, colors: { ...base.colors, background: t.bg } }}
       />
     </>
   )

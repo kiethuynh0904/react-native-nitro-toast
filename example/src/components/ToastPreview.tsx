@@ -1,8 +1,8 @@
 import React from 'react'
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native'
-import type {AlertToastType} from 'react-native-nitro-toast'
-import {useTheme} from '../theme'
-import {Icon, type IconName} from './ui'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import type { AlertToastType } from 'react-native-nitro-toast'
+import { useTheme } from '../theme'
+import { Icon, type IconName } from './ui'
 
 type Colors = {
   accent: string
@@ -27,7 +27,7 @@ const neutral = {
   },
 }
 
-const palettes: Record<AlertToastType, {light: Colors; dark: Colors}> = {
+const palettes: Record<AlertToastType, { light: Colors; dark: Colors }> = {
   success: {
     light: {
       accent: '#16A34A',
@@ -97,6 +97,10 @@ const icons: Record<AlertToastType, IconName> = {
   default: 'bell',
 }
 
+/** Color of a toast's icon. */
+export const accentColor = (type: AlertToastType, isDark: boolean) =>
+  palettes[type][isDark ? 'dark' : 'light'].accent
+
 /** A drawing of a toast, to preview settings in place. Real toasts are native. */
 export function ToastPreview({
   type,
@@ -107,6 +111,7 @@ export function ToastPreview({
   color,
   icon,
   fontFamily,
+  hasCloseButton = false,
 }: {
   type: AlertToastType
   title?: string
@@ -118,6 +123,7 @@ export function ToastPreview({
   /** Replaces the icon of the type. */
   icon?: IconName
   fontFamily?: string
+  hasCloseButton?: boolean
 }) {
   const t = useTheme()
   const preset = palettes[type][t.dark ? 'dark' : 'light']
@@ -134,7 +140,8 @@ export function ToastPreview({
           backgroundColor: color ?? preset.surface,
           borderColor: color ?? preset.border,
         },
-      ]}>
+      ]}
+    >
       {type === 'loading' && !icon ? (
         <ActivityIndicator color={accent} style={styles.spinner} />
       ) : (
@@ -142,10 +149,19 @@ export function ToastPreview({
       )}
       <View style={styles.texts}>
         {title ? (
-          <Text style={[styles.title, {color: text, fontFamily}]}>{title}</Text>
+          <Text
+            style={[
+              styles.title,
+              fontFamily && styles.bold,
+              { color: text, fontFamily },
+            ]}
+          >
+            {title}
+          </Text>
         ) : null}
         <Text
-          style={[styles.message, {color: title ? detail : text, fontFamily}]}>
+          style={[styles.message, { color: title ? detail : text, fontFamily }]}
+        >
           {message}
         </Text>
       </View>
@@ -155,16 +171,19 @@ export function ToastPreview({
         </View>
       ) : null}
       {action ? (
-        <View style={[styles.action, {backgroundColor: actionFill}]}>
+        <View style={[styles.action, { backgroundColor: actionFill }]}>
           <Text
             style={[
               styles.actionText,
-              {color: color ? '#FFFFFF' : preset.action, fontFamily},
-            ]}>
+              fontFamily && styles.bold,
+              { color: color ? '#FFFFFF' : preset.action, fontFamily },
+            ]}
+          >
             {action}
           </Text>
         </View>
       ) : null}
+      {hasCloseButton ? <Icon name="xmark" size={16} color={text} /> : null}
     </View>
   )
 }
@@ -175,7 +194,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     minHeight: 56,
-    paddingVertical: 10,
+    paddingVertical: 9,
     paddingLeft: 14,
     paddingRight: 12,
     borderRadius: 16,
@@ -183,25 +202,29 @@ const styles = StyleSheet.create({
     shadowColor: '#000000',
     shadowOpacity: 0.12,
     shadowRadius: 10,
-    shadowOffset: {width: 0, height: 5},
+    shadowOffset: { width: 0, height: 5 },
     elevation: 4,
   },
-  spinner: {width: 24},
-  texts: {flex: 1},
-  title: {fontSize: 14, fontWeight: '600'},
-  message: {fontSize: 13},
+  spinner: { width: 24 },
+  texts: { flex: 1 },
+  title: { fontSize: 14, fontWeight: '600', includeFontPadding: false },
+  // Android only has a regular and a bold file of a custom font.
+  bold: { fontWeight: '700' },
+  message: { fontSize: 13, includeFontPadding: false },
   badge: {
+    minWidth: 22,
+    alignItems: 'center',
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 999,
     backgroundColor: '#DC2626',
   },
-  badgeText: {color: '#FFFFFF', fontSize: 11, fontWeight: '700'},
+  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   action: {
     minHeight: 36,
     paddingHorizontal: 14,
     borderRadius: 10,
     justifyContent: 'center',
   },
-  actionText: {fontSize: 13, fontWeight: '600'},
+  actionText: { fontSize: 13, fontWeight: '600' },
 })
