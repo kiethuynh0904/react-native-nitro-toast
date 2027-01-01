@@ -3,8 +3,9 @@ appId: ${APP_ID}
 ---
 - launchApp
 - tapOn:
-    id: Showcase
-- tapOn:
-    id: Success
-- assertVisible: Operation completed successfully!
+    id: Show success
+- assertVisible: Your changes are live.
 - takeScreenshot: 7-dark
+- tapOn:
+    id: Playground
+- takeScreenshot: 7-dark-playground

@@ -262,7 +262,7 @@ private fun renderToastIcon(toastIcon: ToastIcon) {
 @Composable
 fun spinner(
     color: Color,
-    size: Dp = 20.dp,
+    size: Dp = 22.dp,
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "spinner")
     val angle by infiniteTransition.animateFloat(
@@ -276,7 +276,8 @@ fun spinner(
         label = "angle",
     )
 
-    Canvas(modifier = Modifier.size(size)) {
+    // The other icons have some space around them, so leave some here too.
+    Canvas(modifier = Modifier.size(size).padding(2.dp)) {
         val stroke = Stroke(width = 2.dp.toPx())
         drawArc(
             color = color,

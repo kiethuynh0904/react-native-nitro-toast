@@ -152,7 +152,7 @@ function handleUpload() {
 | `type`           | `success`, `error`, `info`, `warning`, `default`, `loading` | `'default'` | Predefined visual styles, including loading indicator |
 | `message`        | `string`                     | (required)  | Toast message                              |
 | `title`          | `string`                     | `null`      | Optional title. Pass empty string `""` to hide title completely |
-| `fontFamily`     | `string`                     | `null`      | Custom font family (e.g. `Rubik, Delius...`)    |
+| `fontFamily`     | `string`                     | `null`      | Font family, e.g. `Rubik`. On Android it is the file name in `assets/fonts`: `Rubik.ttf`, plus `Rubik_bold.ttf` for the title. |
 | `duration`       | `number` (MS)                | `4000`      | Auto-dismiss duration (0 for sticky/manual)       |
 | `position`       | `'top'` \| `'bottom'`        | `'bottom'`  | Toast position                             |
 | `presentation`   | `'stacked'` \| `'alert'`     | `'alert'`   | `alert`: single toast. `stacked`: queue multiple toasts. |

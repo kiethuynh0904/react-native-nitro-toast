@@ -166,6 +166,11 @@ private fun BoxScope.stackedToastList(
                         ),
                     label = "deckScale",
                 )
+                // Only three layers show; older cards sit right behind the third.
+                val hiddenShift by animateDpAsState(
+                    targetValue = if (isExpanded) 0.dp else 12.dp * (age - 2).coerceAtLeast(0),
+                    label = "deckShift",
+                )
                 Box(
                     modifier =
                         Modifier
@@ -173,6 +178,8 @@ private fun BoxScope.stackedToastList(
                             .graphicsLayer {
                                 scaleX = scale
                                 scaleY = scale
+                                translationY =
+                                    if (position == PositionToastType.TOP) -hiddenShift.toPx() else hiddenShift.toPx()
                             },
                 ) {
                     draggableToast(

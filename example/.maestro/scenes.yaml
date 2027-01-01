@@ -1,0 +1,77 @@
+# Walks through the demo screens the way a user would.
+appId: ${APP_ID}
+---
+- launchApp
+- takeScreenshot: 11-home
+- tapOn:
+    id: Show error
+- assertVisible: Payment failed
+- extendedWaitUntil:
+    notVisible: Payment failed
+    timeout: 20000
+
+# Undo brings an archived mail back.
+- tapOn:
+    id: Inbox
+- tapOn:
+    id: Archive Lan Tran
+- assertNotVisible: Lan Tran
+- takeScreenshot: 12-inbox
+- tapOn: Undo
+- assertVisible: Lan Tran
+
+# Tapping the toast opens the new mail, and the toast leaves.
+- tapOn:
+    id: Get mail
+- tapOn: Mira Okafor
+- assertVisible:
+    id: Archive Mira Okafor
+- tapOn:
+    id: Back
+
+# One toast goes from loading to an error; Retry starts over and succeeds.
+- tapOn:
+    id: Upload
+- tapOn:
+    id: Try it with a lost connection
+- extendedWaitUntil:
+    visible: Upload stopped
+    timeout: 20000
+- takeScreenshot: 13-upload-failed
+- tapOn: Retry
+- extendedWaitUntil:
+    visible: Uploaded
+    timeout: 20000
+- extendedWaitUntil:
+    notVisible: Uploaded
+    timeout: 20000
+- tapOn:
+    id: Back
+
+# The stack builds up by itself, opens on tap and leaves with the screen.
+- tapOn:
+    id: Team activity
+- assertVisible: Version 2.4 is live
+- takeScreenshot: 14-activity
+- tapOn: Version 2.4 is live
+- assertVisible: Lan asked for a review
+- takeScreenshot: 15-activity-open
+- tapOn: Version 2.4 is live
+- tapOn:
+    id: Back
+- assertNotVisible: Version 2.4 is live
+
+# The playground shows what its code says.
+- tapOn:
+    id: Playground
+- tapOn:
+    id: "Color: Indigo"
+- takeScreenshot: 16-playground
+- tapOn:
+    id: Show toast
+- takeScreenshot: 17-playground-toast
+- scrollUntilVisible:
+    element:
+      id: Code
+    visibilityPercentage: 100
+- assertVisible: .*backgroundColor.*4338CA.*
