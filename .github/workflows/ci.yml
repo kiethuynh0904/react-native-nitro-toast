@@ -277,7 +277,17 @@ jobs:
       # Compiling React Native takes most of the build, and it rarely changes.
       - name: Install ccache
         if: steps.app.outputs.cache-hit != 'true'
-        run: brew install ccache
+        run: |
+          brew install ccache
+          # React Native's ccache wrappers read their settings from environment variables
+          # that Xcode does not pass to the compiler, so this one has them built in.
+          cat > "$RUNNER_TEMP/clang" <<EOF
+          #!/bin/sh
+          export CCACHE_DIR="$HOME/Library/Caches/ccache"
+          export CCACHE_CONFIGPATH="$GITHUB_WORKSPACE/example/node_modules/react-native/scripts/xcode/ccache.conf"
+          exec "$(command -v ccache)" "$(xcrun -f clang)" "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/clang"
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
@@ -292,8 +302,6 @@ jobs:
 
       - name: Install pods
         if: steps.app.outputs.cache-hit != 'true'
-        env:
-          USE_CCACHE: 1
         working-directory: example/ios
         run: bundle exec pod install
 
@@ -311,6 +319,8 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             ARCHS=arm64 \
+            CC="$RUNNER_TEMP/clang" \
+            CLANG_ENABLE_EXPLICIT_MODULES=NO \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
 
