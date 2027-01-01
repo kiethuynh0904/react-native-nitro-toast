@@ -46,7 +46,10 @@ private struct ToastRow: View {
     private static let maxTapMovement: CGFloat = 10
 
     var body: some View {
-        ToastView(toast: toast)
+        ToastCardView(toast: toast)
+            .reportsToastFrame()
+            .padding(.horizontal, 15)
+            .frame(maxWidth: toast.maxWidth)
             .offset(y: offsetY)
             .gesture(
                 DragGesture(minimumDistance: 0)
@@ -91,56 +94,5 @@ private struct ToastRow: View {
             .transition(.move(edge: position == .top ? .top : .bottom).combined(with: .opacity))
             .scaleEffect(toast.isUpdating ? 1.05 : 1.0)
             .animation(.easeInOut(duration: 0.3), value: toast.isUpdating)
-    }
-}
-
-private struct ToastView: View {
-    @ObservedObject var toast: Toast
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ToastIconView(toast: toast)
-
-            VStack(alignment: .leading) {
-                if !toast.title.isEmpty {
-                    Text(toast.title)
-                        .font(
-                            toast.config.fontFamily != nil
-                                ? Font.custom(toast.config.fontFamily!, size: 13)
-                                : .footnote
-                        )
-                        .fontWeight(.semibold)
-                        .foregroundStyle(toast.titleColor)
-                }
-                Text(toast.message)
-                    .font(
-                        toast.config.fontFamily != nil
-                            ? Font.custom(toast.config.fontFamily!, size: 12)
-                            : .caption
-                    )
-                    .foregroundStyle(toast.messageColor)
-            }
-            Spacer(minLength: 0)
-            ToastBadgeView(toast: toast)
-            ToastActionButton(toast: toast, color: toast.iconColor)
-        }
-        .padding(.vertical, 12)
-        .padding(.leading, 15)
-        .padding(.trailing, 10)
-        .background {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(.systemBackground)) // solid base background
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(toast.overlayColor)
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(toast.backgroundColor, lineWidth: 0.5)
-            }
-            .shadow(color: Color.black.opacity(0.1), radius: 3, x: 0, y: 2)
-        }
-        .reportsToastFrame()
-        .padding(.horizontal, 15)
-        .frame(maxWidth: toast.maxWidth)
-        // Animate main view scale for update
     }
 }

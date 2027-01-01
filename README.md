@@ -47,6 +47,7 @@ Check out the [stacked presentation guide](./docs/stacked.md) for more info.
   - Color overrides (`titleColor`, `messageColor`, `backgroundColor`)
   - [Custom icon support](./docs/CUSTOM_ICON.md) (via `iconUri`)
   - Custom font support (via `fontFamily`)
+- **Light and dark mode** by default
 - **Haptic Feedback Support**
 - **Safe-area aware**
 - **Gesture Dismissal** (swipe to dismiss)
@@ -160,7 +161,7 @@ function handleUpload() {
 | `backgroundColor`| `string` (HEX)               | Varies by type | Custom background                       |
 | `titleColor`     | `string` (HEX)               | Varies by type      | Custom title color (optional)              |
 | `messageColor`   | `string` (HEX)               | Varies by type      | Custom message color (optional)            |
-| `useOverlay`     | `boolean`                    | `true`      | Apply semi-transparent overlay             |
+| `useOverlay`     | `boolean`                    | `true`      | `true`: a neutral card with a light tint of the toast color. `false`: the card is filled with the color, and text and icon turn dark or white to stay readable. |
 | `maxWidth`       | `number` (pt/dp)             | `480`       | Max toast width; caps + centers on large screens (iPad/tablet), no-op on phones |
 | `maxToasts`      | `number`                     | unlimited   | Max toasts kept on screen; the oldest is dismissed past the limit |
 | `offset`         | `number` (pt/dp)             | `0`         | Extra distance from the edge on the `position` side (added to the safe-area inset) |

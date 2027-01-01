@@ -8,15 +8,10 @@
 import SwiftUI
 
 extension Color {
-    static func toastColor(named name: String) -> Color {
-        Color(name, bundle: ToastAssets.bundle())
+    /// A color with one value for light mode and one for dark mode.
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })
     }
-
-    static var toastSuccess = toastColor(named: "ToastSuccess")
-    static var toastError = toastColor(named: "ToastError")
-    static var toastWarning = toastColor(named: "ToastWarning")
-    static var toastInfo = toastColor(named: "ToastInfo")
-    static var toastDefault = toastColor(named: "ToastDefault")
 
     init(_ hex: String) {
         var hexString = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
@@ -47,5 +42,26 @@ extension Color {
         default:
             self = .clear
         }
+    }
+}
+
+extension UIColor {
+    convenience init(rgb: UInt32) {
+        self.init(
+            red: CGFloat((rgb >> 16) & 0xFF) / 255,
+            green: CGFloat((rgb >> 8) & 0xFF) / 255,
+            blue: CGFloat(rgb & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+
+    /// Whether dark text reads better than white text on this color.
+    var isLight: Bool {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+        getRed(&red, green: &green, blue: &blue, alpha: nil)
+        func linear(_ channel: CGFloat) -> CGFloat {
+            channel <= 0.03928 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue) > 0.35
     }
 }

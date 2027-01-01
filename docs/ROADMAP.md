@@ -13,6 +13,7 @@ direction, not a commitment — order and timing may change. Have a request? Ple
 
 - **Interaction** — tappable toasts (`onPress`), action buttons (`action`), a count
   badge (`badgeCount`) and `onDismiss` with the reason.
+- **New look** with light and dark colors, shared by alert and stacked toasts.
 - **Independent positions** — toasts at the top and bottom, alert or stacked, can be
   on screen together, and stacked decks can sit at the top.
 - **Android stacked mode** — the tap-to-expand deck, like iOS.
@@ -25,7 +26,6 @@ direction, not a commitment — order and timing may change. Have a request? Ple
 
 **Polish**
 - **Accessibility**: screen-reader announcements (VoiceOver / TalkBack).
-- **Dark-mode aware** default colors.
 - Configurable enter/exit **animations**.
 - **RTL** support.
 

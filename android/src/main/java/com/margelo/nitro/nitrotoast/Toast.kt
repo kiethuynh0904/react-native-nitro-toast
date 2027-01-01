@@ -25,36 +25,36 @@ data class Toast(
     /** Whether this toast belongs to the stacked deck at [position]. */
     fun isInDeck(position: PositionToastType): Boolean = config.presentation == PresentationToastType.STACKED && config.position == position
 
-    val backgroundColor: Color
-        get() =
-            config.backgroundColor?.toColorOrNull() ?: when (config.type) {
-                AlertToastType.SUCCESS -> Color(0xFF22C55E)
-                AlertToastType.ERROR -> Color(0xFFEF4444)
-                AlertToastType.INFO -> Color(0xFF3B82F6)
-                AlertToastType.WARNING -> Color(0xFFF59E0B)
-                AlertToastType.LOADING -> Color(0xFF6B7280)
-                AlertToastType.DEFAULT -> Color(0xFF6B7280)
+    /** Card colors, with the caller's own colors applied on top. */
+    fun palette(isDark: Boolean): ToastPalette {
+        val custom = config.backgroundColor?.toColorOrNull()
+        val preset = ToastPalette.preset(config.type, isDark)
+        val base =
+            when {
+                !config.useOverlay -> ToastPalette.solid(custom ?: preset.accent)
+                custom != null -> ToastPalette.tinted(custom, isDark)
+                else -> preset
             }
+        return base.copy(
+            title = config.titleColor?.toColorOrNull() ?: base.title,
+            message = config.messageColor?.toColorOrNull() ?: base.message,
+        )
+    }
 
-    val overlayColor: Color
-        get() = if (config.useOverlay) backgroundColor.copy(alpha = 0.08f) else backgroundColor
+    /** Color of the message when no title is shown above it. */
+    fun soleMessageColor(palette: ToastPalette): Color = config.messageColor?.toColorOrNull() ?: palette.title
 
-    val icon: ToastIcon
-        get() {
-            config.iconUri?.let { return ToastIcon.Image(it) }
-            return when (config.type) {
-                AlertToastType.SUCCESS -> ToastIcon.System("checkmark", iconColor)
-                AlertToastType.ERROR -> ToastIcon.System("error", iconColor)
-                AlertToastType.WARNING -> ToastIcon.System("warning", iconColor)
-                AlertToastType.INFO -> ToastIcon.System("info", iconColor)
-                AlertToastType.LOADING -> ToastIcon.Progress(iconColor)
-                AlertToastType.DEFAULT -> ToastIcon.System("bell", iconColor)
-            }
+    fun icon(accent: Color): ToastIcon {
+        config.iconUri?.let { return ToastIcon.Image(it) }
+        return when (config.type) {
+            AlertToastType.SUCCESS -> ToastIcon.System("checkmark", accent)
+            AlertToastType.ERROR -> ToastIcon.System("error", accent)
+            AlertToastType.WARNING -> ToastIcon.System("warning", accent)
+            AlertToastType.INFO -> ToastIcon.System("info", accent)
+            AlertToastType.LOADING -> ToastIcon.Progress(accent)
+            AlertToastType.DEFAULT -> ToastIcon.System("bell", accent)
         }
-
-    /** Accent of the toast: its icon and action button. */
-    val iconColor: Color
-        get() = if (config.useOverlay) backgroundColor else Color.White
+    }
 
     val title: String
         get() =
@@ -66,12 +66,6 @@ data class Toast(
                 AlertToastType.LOADING -> "Loading..."
                 AlertToastType.DEFAULT -> "Notice"
             }
-
-    val titleColor: Color
-        get() = config.titleColor?.toColorOrNull() ?: Color.Black
-
-    val messageColor: Color
-        get() = config.messageColor?.toColorOrNull() ?: Color.DarkGray
 
     val fontFamily: FontFamily?
         get() =

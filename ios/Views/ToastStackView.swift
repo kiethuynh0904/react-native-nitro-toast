@@ -79,6 +79,7 @@ private struct ToastsView: View {
             offsetY: offsetY(row.age),
             scale: scale(row.age),
             isExpanded: isExpanded,
+            hasActiveButtons: isExpanded || row.age == 0,
             // Tapping a collapsed deck expands it.
             isPressable: isExpanded || toasts.count == 1
         ) {
@@ -136,13 +137,12 @@ private struct ToastsView: View {
 
     /// Older toasts peek out on the side facing away from the edge.
     private func offsetY(_ age: Int) -> CGFloat {
-        let offset = min(CGFloat(age) * 15, 30)
+        let offset = CGFloat(min(age, 2)) * 14
         return isTop ? offset : -offset
     }
 
     private func scale(_ age: Int) -> CGFloat {
-        let scale = min(CGFloat(age) * 0.1, 1)
-        return 1 - scale
+        1 - CGFloat(min(age, 2)) * 0.06
     }
 }
 
@@ -152,6 +152,7 @@ private struct ToastRow: View {
     let offsetY: CGFloat
     let scale: CGFloat
     let isExpanded: Bool
+    let hasActiveButtons: Bool
     let isPressable: Bool
     let onRemove: () -> Void
 
@@ -159,100 +160,88 @@ private struct ToastRow: View {
 
     var body: some View {
         if #available(iOS 17.0, *) {
-            ToastView(toast: toast, isPressable: isPressable, onRemove: onRemove)
-                .offset(x: offsetX)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            offsetX = min(value.translation.width, 0)
+            ToastView(
+                toast: toast,
+                hasActiveButtons: hasActiveButtons,
+                isPressable: isPressable,
+                onRemove: onRemove
+            )
+            .offset(x: offsetX)
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        offsetX = min(value.translation.width, 0)
+                    }
+                    .onEnded { value in
+                        let predicted = value.translation.width + (value.velocity.width / 2)
+                        if -predicted > 200 {
+                            onRemove()
+                        } else {
+                            offsetX = 0
                         }
-                        .onEnded { value in
-                            let predicted = value.translation.width + (value.velocity.width / 2)
-                            if -predicted > 200 {
-                                onRemove()
-                            } else {
-                                offsetX = 0
-                            }
-                        }
+                    }
+            )
+            .visualEffect { [isExpanded, isTop, scale, offsetY] content, _ in
+                content
+                    .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
+                    .offset(y: isExpanded ? 0 : offsetY)
+            }
+            .frame(maxWidth: toast.maxWidth)
+            .transition(
+                .asymmetric(
+                    insertion: .offset(y: isTop ? -100 : 100),
+                    removal: .move(edge: .leading)
                 )
-                .visualEffect { [isExpanded, isTop, scale, offsetY] content, _ in
-                    content
-                        .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
-                        .offset(y: isExpanded ? 0 : offsetY)
-                }
-                .frame(maxWidth: toast.maxWidth)
-                .transition(
-                    .asymmetric(
-                        insertion: .offset(y: isTop ? -100 : 100),
-                        removal: .move(edge: .leading)
-                    )
-                )
+            )
         } else {
-            ToastView(toast: toast, isPressable: isPressable, onRemove: onRemove)
-                .offset(x: offsetX)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            offsetX = min(value.translation.width, 0)
+            ToastView(
+                toast: toast,
+                hasActiveButtons: hasActiveButtons,
+                isPressable: isPressable,
+                onRemove: onRemove
+            )
+            .offset(x: offsetX)
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        offsetX = min(value.translation.width, 0)
+                    }
+                    .onEnded { value in
+                        let predicted = value.translation.width + (value.velocity.width / 2)
+                        if -predicted > 200 {
+                            onRemove()
+                        } else {
+                            offsetX = 0
                         }
-                        .onEnded { value in
-                            let predicted = value.translation.width + (value.velocity.width / 2)
-                            if -predicted > 200 {
-                                onRemove()
-                            } else {
-                                offsetX = 0
-                            }
-                        }
+                    }
+            )
+            .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
+            .offset(y: isExpanded ? 0 : offsetY)
+            .zIndex(toast.isDeleting ? 1000 : 0)
+            .frame(maxWidth: toast.maxWidth)
+            .transition(
+                .asymmetric(
+                    insertion: .offset(y: isTop ? -100 : 100),
+                    removal: .move(edge: .leading)
                 )
-                .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
-                .offset(y: isExpanded ? 0 : offsetY)
-                .zIndex(toast.isDeleting ? 1000 : 0)
-                .frame(maxWidth: toast.maxWidth)
-                .transition(
-                    .asymmetric(
-                        insertion: .offset(y: isTop ? -100 : 100),
-                        removal: .move(edge: .leading)
-                    )
-                )
+            )
         }
     }
 }
 
 private struct ToastView: View {
     @ObservedObject var toast: Toast
+    let hasActiveButtons: Bool
     let isPressable: Bool
     let onRemove: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            ToastIconView(toast: toast)
-            Text(toast.message)
-                .font(.footnote)
-            Spacer(minLength: 0)
-
-            ToastBadgeView(toast: toast)
-            // The card follows the system background, so the type color is readable here.
-            ToastActionButton(toast: toast, color: toast.backgroundColor)
-
-            Button {
-                onRemove()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.title2)
-            }
-        }
-        .foregroundStyle(Color.primary)
-        .padding(.vertical, 12)
-        .padding(.leading, 15)
-        .padding(.trailing, 10)
-        .background {
-            Capsule()
-                .fill(.background)
-                /// Shadows
-                .shadow(color: .black.opacity(0.06), radius: 3, x: -1, y: -3)
-                .shadow(color: .black.opacity(0.06), radius: 2, x: 1, y: 3)
-        }
-        .contentShape(Capsule())
+        ToastCardView(
+            toast: toast,
+            showsTitle: false,
+            hasActiveButtons: hasActiveButtons,
+            onClose: onRemove
+        )
         .reportsToastFrame()
         // Without a handler this gesture is off, so the deck receives the tap.
         .gesture(

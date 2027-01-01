@@ -36,7 +36,7 @@ fun draggableToast(
     position: Alignment,
     onPaused: (Boolean) -> Unit,
     onDismiss: () -> Unit,
-    content: @Composable () -> Unit = { toastView(toast) },
+    content: @Composable () -> Unit = { toastCard(toast) },
 ) {
     var offsetY by remember { mutableFloatStateOf(0f) }
     val animatedOffsetY by animateFloatAsState(

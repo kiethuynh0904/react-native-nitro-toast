@@ -14,12 +14,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -45,102 +48,117 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Max width of a toast card — caps + centers on large screens (tablets); no-op on phones. */
 private val MAX_TOAST_WIDTH = 480.dp
 
+private val CardShape = RoundedCornerShape(16.dp)
+
+/** Toast card, shared by the alert and stacked presentations. */
 @Composable
-fun toastView(toast: Toast) {
-//    val scale by animateFloatAsState(if (toast.isUpdating) 1.05f else 1.0f)
-    val context = LocalContext.current
+fun toastCard(
+    toast: Toast,
+    showsTitle: Boolean = true,
+    isPressable: Boolean = true,
+    /** Off for cards covered by the front card of a deck, so that a tap expands the deck. */
+    hasActiveButtons: Boolean = true,
+    /** Adds a close button when set. */
+    onClose: (() -> Unit)? = null,
+) {
+    val palette = toast.palette(isDark = isSystemInDarkTheme())
+    val hasTitle = showsTitle && toast.title.isNotEmpty()
+    // Toasts can change type in place, e.g. from loading to success.
+    val surface by animateColorAsState(targetValue = palette.surface, label = "surface")
+    val border by animateColorAsState(targetValue = palette.border, label = "border")
 
-    // Animate overlayColor
-    val animatedOverlayColor by animateColorAsState(targetValue = toast.overlayColor, label = "overlayColor")
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .widthIn(max = toast.config.maxWidth?.dp ?: MAX_TOAST_WIDTH)
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp)
+                .shadow(6.dp, CardShape)
+                .background(surface, CardShape)
+                .border(1.dp, border, CardShape)
+                .onToastPress(toast.config.onPress.takeIf { isPressable })
+                .heightIn(min = 56.dp)
+                .padding(start = 14.dp, end = if (onClose == null) 12.dp else 8.dp, top = 10.dp, bottom = 10.dp),
+    ) {
+        renderToastIcon(toast.icon(palette.accent))
 
-    val containerModifier =
-        Modifier
-            .widthIn(max = toast.config.maxWidth?.dp ?: MAX_TOAST_WIDTH)
-            .fillMaxWidth()
-            .padding(horizontal = 15.dp)
-            .shadow(1.5.dp, RoundedCornerShape(12.dp))
-            .background(Color.White, RoundedCornerShape(12.dp))
-            .border(0.5.dp, toast.backgroundColor, RoundedCornerShape(12.dp))
-            .onToastPress(toast.config.onPress)
+        Spacer(modifier = Modifier.width(12.dp))
 
-    Box(modifier = containerModifier) {
-        Box(
-            modifier =
-                Modifier
-                    .matchParentSize()
-                    .background(animatedOverlayColor, RoundedCornerShape(12.dp)),
-        )
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 15.dp),
-        ) {
-            renderToastIcon(toast)
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                if (toast.title.isNotEmpty()) {
-                    Crossfade(
-                        targetState = toast.title,
-                        label = "toastTitle",
-                    ) { title ->
-                        BasicText(
-                            text = title,
-                            style =
-                                TextStyle(
-                                    fontSize = 14.sp,
-                                    color = toast.titleColor,
-                                    fontFamily =
-                                        resolveFontFamilyFromReact(
-                                            context,
-                                            toast.config.fontFamily,
-                                            android.graphics.Typeface.BOLD,
-                                        ),
-                                ),
-                        )
-                    }
-                }
-                Crossfade(
-                    targetState = toast.message,
-                    label = "toastMessage",
-                ) { message ->
-                    BasicText(
-                        text = message,
-                        style =
-                            TextStyle(
-                                fontSize = 13.sp,
-                                color = toast.messageColor,
-                                fontFamily =
-                                    resolveFontFamilyFromReact(
-                                        context,
-                                        toast.config.fontFamily,
-                                        android.graphics.Typeface.NORMAL,
-                                    ),
-                            ),
-                    )
+        Column(modifier = Modifier.weight(1f)) {
+            if (hasTitle) {
+                Crossfade(targetState = toast.title, label = "toastTitle") { title ->
+                    BasicText(text = title, style = toast.textStyle(14.sp, palette.title, isBold = true))
                 }
             }
+            Crossfade(targetState = toast.message, label = "toastMessage") { message ->
+                val color = if (hasTitle) palette.message else toast.soleMessageColor(palette)
+                BasicText(text = message, style = toast.textStyle(13.sp, color))
+            }
+        }
 
-            toastBadge(toast)
-            toastActionButton(toast)
+        toastBadge(toast)
+        toastActionButton(toast, palette, isActive = hasActiveButtons)
+
+        if (onClose != null) {
+            Spacer(modifier = Modifier.width(4.dp))
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier =
+                    Modifier
+                        .size(32.dp)
+                        // Larger touch area without making the card taller.
+                        .requiredSize(width = 40.dp, height = 48.dp)
+                        .clip(CircleShape)
+                        .onButtonPress(isActive = hasActiveButtons) { onClose() },
+            ) {
+                Image(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = "Dismiss",
+                    colorFilter = ColorFilter.tint(toast.soleMessageColor(palette)),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }
 
-/** Makes the toast body tappable, only when a handler is provided. */
+@Composable
+private fun Toast.textStyle(
+    size: TextUnit,
+    color: Color,
+    isBold: Boolean = false,
+) = TextStyle(
+    fontSize = size,
+    color = color,
+    fontFamily =
+        resolveFontFamilyFromReact(
+            LocalContext.current,
+            config.fontFamily,
+            if (isBold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL,
+        ),
+)
+
 private fun Modifier.onToastPress(onPress: Func_void?): Modifier =
     if (onPress == null) {
         this
     } else {
         clickable(interactionSource = null, indication = null) { onPress.invoke() }
     }
+
+/** An inactive button lets taps through to the deck. A disabled `clickable` would swallow them. */
+private fun Modifier.onButtonPress(
+    isActive: Boolean,
+    isEnabled: Boolean = true,
+    onPress: () -> Unit,
+): Modifier = if (isActive) clickable(enabled = isEnabled, role = Role.Button, onClick = onPress) else this
 
 /** Count pill, e.g. "3" or "99+". */
 @Composable
@@ -150,13 +168,13 @@ private fun toastBadge(toast: Toast) {
     Box(
         modifier =
             Modifier
-                .background(Color.Red, CircleShape)
+                .background(Color(0xFFDC2626), CircleShape)
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         BasicText(
             text = badge,
-            style = TextStyle(fontSize = 11.sp, color = Color.White),
+            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White),
         )
     }
 }
@@ -165,98 +183,30 @@ private fun toastBadge(toast: Toast) {
 @Composable
 private fun toastActionButton(
     toast: Toast,
-    color: Color = toast.iconColor,
+    palette: ToastPalette,
+    isActive: Boolean,
 ) {
     val action = toast.config.action ?: return
-    val context = LocalContext.current
-    Spacer(modifier = Modifier.width(4.dp))
-    BasicText(
-        text = action.label,
-        maxLines = 1,
-        style =
-            TextStyle(
-                fontSize = 13.sp,
-                color = color,
-                fontWeight = FontWeight.Bold,
-                fontFamily =
-                    resolveFontFamilyFromReact(
-                        context,
-                        toast.config.fontFamily,
-                        android.graphics.Typeface.BOLD,
-                    ),
-            ),
+    val shape = RoundedCornerShape(10.dp)
+    Spacer(modifier = Modifier.width(8.dp))
+    Box(
+        contentAlignment = Alignment.Center,
         modifier =
             Modifier
+                .clip(shape)
+                .background(palette.actionBackground)
                 // A toast playing its exit animation no longer reacts.
-                .clickable(enabled = !toast.isRemoving, role = Role.Button) {
+                .onButtonPress(isActive = isActive, isEnabled = !toast.isRemoving) {
                     action.onPress.invoke()
                     ToastManager.dismiss(toast.id, ToastDismissReason.ACTION)
-                }.padding(horizontal = 8.dp, vertical = 6.dp),
-    )
-}
-
-/**
- * Stacked-mode card: neutral surface, type icon + message, and an X to dismiss.
- * Mirrors the iOS stacked toast (no type-colored background, no title).
- */
-@Composable
-fun stackedToastCard(
-    toast: Toast,
-    isPressable: Boolean,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-    Box(
-        modifier =
-            Modifier
-                .widthIn(max = toast.config.maxWidth?.dp ?: MAX_TOAST_WIDTH)
-                .fillMaxWidth()
-                .padding(horizontal = 15.dp)
-                .shadow(2.dp, RoundedCornerShape(28.dp))
-                .background(Color.White, RoundedCornerShape(28.dp))
-                .onToastPress(toast.config.onPress.takeIf { isPressable }),
+                }.heightIn(min = 36.dp)
+                .padding(horizontal = 14.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 15.dp),
-        ) {
-            renderToastIcon(toast)
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            BasicText(
-                text = toast.message,
-                modifier = Modifier.weight(1f),
-                style =
-                    TextStyle(
-                        fontSize = 13.sp,
-                        color = Color(0xFF11141A),
-                        fontFamily =
-                            resolveFontFamilyFromReact(
-                                context,
-                                toast.config.fontFamily,
-                                android.graphics.Typeface.NORMAL,
-                            ),
-                    ),
-            )
-
-            toastBadge(toast)
-            // The card is always white, so the type color is readable here.
-            toastActionButton(toast, color = toast.backgroundColor)
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Image(
-                imageVector = Icons.Filled.Close,
-                contentDescription = "Dismiss",
-                colorFilter = ColorFilter.tint(Color(0xFF9AA0AC)),
-                modifier =
-                    Modifier
-                        .size(20.dp)
-                        .clip(CircleShape)
-                        .clickable { onDismiss() },
-            )
-        }
+        BasicText(
+            text = action.label,
+            maxLines = 1,
+            style = toast.textStyle(13.sp, palette.actionLabel, isBold = true),
+        )
     }
 }
 
@@ -264,8 +214,8 @@ fun stackedToastCard(
  * Renders the icon for the toast, based on a sealed ToastIcon model.
  */
 @Composable
-private fun renderToastIcon(toast: Toast) {
-    Crossfade(targetState = toast.icon, label = "toastIcon") { icon ->
+private fun renderToastIcon(toastIcon: ToastIcon) {
+    Crossfade(targetState = toastIcon, label = "toastIcon") { icon ->
         when (icon) {
             is ToastIcon.Progress -> {
                 spinner(color = icon.color)
@@ -287,7 +237,7 @@ private fun renderToastIcon(toast: Toast) {
                         contentDescription = null,
                         modifier =
                             Modifier
-                                .size(20.dp)
+                                .size(22.dp)
                                 .clip(CircleShape),
                     )
                 }
@@ -299,7 +249,7 @@ private fun renderToastIcon(toast: Toast) {
                     Image(
                         imageVector = it,
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                         alignment = Alignment.Center,
                         colorFilter = ColorFilter.tint(icon.color),
                     )
