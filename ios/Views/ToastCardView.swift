@@ -22,6 +22,8 @@ struct ToastCardView: View {
     var body: some View {
         let palette = toast.palette
 
+        // A covered card can't be used until its deck opens, so its parts are hidden from
+        // VoiceOver. Setting this on the whole card would expose the icon and badge again.
         HStack(spacing: 12) {
             ToastIconView(toast: toast)
                 .accessibilityHidden(true)
@@ -38,11 +40,13 @@ struct ToastCardView: View {
                     .foregroundStyle(hasTitle ? palette.message : toast.soleMessageColor)
             }
             .toastAccessibility(toast: toast, onPress: onPress)
+            .accessibilityHidden(!hasActiveButtons)
             Spacer(minLength: 0)
             ToastBadgeView(toast: toast)
                 .accessibilityHidden(true)
             ToastActionButton(toast: toast)
                 .allowsHitTesting(hasActiveButtons)
+                .accessibilityHidden(!hasActiveButtons)
 
             if let onClose {
                 Button(action: onClose) {
@@ -56,6 +60,7 @@ struct ToastCardView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dismiss")
                 .allowsHitTesting(hasActiveButtons)
+                .accessibilityHidden(!hasActiveButtons)
             }
         }
         .padding(.vertical, 10)
@@ -72,8 +77,6 @@ struct ToastCardView: View {
             .shadow(color: .black.opacity(0.12), radius: 10, x: 0, y: 5)
         }
         .contentShape(Self.shape)
-        // A covered card can't be used until its deck opens.
-        .accessibilityHidden(!hasActiveButtons)
     }
 }
 
