@@ -1,89 +1,65 @@
-import { useColorScheme } from 'react-native'
+import {useColorScheme} from 'react-native'
+import type {AlertToastType} from 'react-native-nitro-toast'
 
 export type Theme = {
   dark: boolean
   bg: string
-  bgElevated: string
   card: string
-  cardBorder: string
+  line: string
   text: string
-  textMuted: string
-  textFaint: string
-  primary: string
-  primaryText: string
-  controlBg: string
-  controlText: string
-  divider: string
-  // Toast type accents (kept in sync with the native asset colors)
-  success: string
-  error: string
-  warning: string
-  info: string
-  neutral: string
+  muted: string
+  /** Fill of the main button, and the color on top of it. */
+  ink: string
+  onInk: string
+  /** Recessed areas: previews, avatars and segmented controls. */
+  well: string
+  selected: string
 }
 
 const light: Theme = {
   dark: false,
-  bg: '#F2F3F7',
-  bgElevated: '#FFFFFF',
+  bg: '#F4F5F7',
   card: '#FFFFFF',
-  cardBorder: '#E6E8EF',
-  text: '#11141A',
-  textMuted: '#5B616E',
-  textFaint: '#9AA0AC',
-  primary: '#4F46E5',
-  primaryText: '#FFFFFF',
-  controlBg: '#EDEFF5',
-  controlText: '#11141A',
-  divider: '#ECEEF3',
-  success: '#22C55E',
-  error: '#EF4444',
-  warning: '#F59E0B',
-  info: '#3B82F6',
-  neutral: '#6B7280',
+  line: '#E3E5E9',
+  text: '#14171C',
+  muted: '#5C636E',
+  ink: '#14171C',
+  onInk: '#FFFFFF',
+  well: '#E9EBEE',
+  selected: '#FFFFFF',
 }
 
 const dark: Theme = {
   dark: true,
-  bg: '#0B0D12',
-  bgElevated: '#14171F',
-  card: '#161A22',
-  cardBorder: '#252A35',
-  text: '#F4F6FB',
-  textMuted: '#A6ADBB',
-  textFaint: '#6B7280',
-  primary: '#6366F1',
-  primaryText: '#FFFFFF',
-  controlBg: '#1E2330',
-  controlText: '#F4F6FB',
-  divider: '#222734',
-  success: '#34D399',
-  error: '#F87171',
-  warning: '#FBBF24',
-  info: '#60A5FA',
-  neutral: '#9CA3AF',
+  bg: '#0E1013',
+  card: '#191C21',
+  line: '#2A2E35',
+  text: '#F3F4F6',
+  muted: '#A3A9B3',
+  ink: '#F3F4F6',
+  onInk: '#0E1013',
+  well: '#22262C',
+  selected: '#3D434D',
 }
 
 export function useTheme(): Theme {
   return useColorScheme() === 'dark' ? dark : light
 }
 
-export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
-} as const
+/** Dot next to the name of a toast type. */
+export const typeColors: Record<AlertToastType, string> = {
+  success: '#16A34A',
+  error: '#DC2626',
+  info: '#2563EB',
+  warning: '#D97706',
+  loading: '#6B7280',
+  default: '#9CA3AF',
+}
 
-export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  pill: 999,
-} as const
-
-/** Linked custom fonts available in the example app (see assets/fonts). */
+/**
+ * Linked custom fonts (see assets/fonts). iOS finds a font by its family name.
+ * Android finds it by file name: `Rubik.ttf`, and `Rubik_bold.ttf` for bold text.
+ */
 export const demoFonts = {
   rubik: 'Rubik',
   delius: 'Delius',

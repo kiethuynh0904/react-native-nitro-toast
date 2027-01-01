@@ -2,14 +2,9 @@
 # Run: maestro test -e APP_ID=<bundle id> example/.maestro/toasts.yaml
 appId: ${APP_ID}
 ---
-- launchApp
-- tapOn:
-    id: Showcase
+- runFlow: open-test-cases.yaml
 
 # Toasts called back to back appear in call order.
-- scrollUntilVisible:
-    element:
-      id: Three at once
 - tapOn:
     id: Three at once
 - assertVisible:
@@ -35,9 +30,6 @@ appId: ${APP_ID}
     timeout: 20000
 
 # Holding a toast past its 8 s duration keeps it on screen.
-- scrollUntilVisible:
-    element:
-      id: Hold to pause
 - tapOn:
     id: Hold to pause
 - assertVisible: Press and hold me.*
@@ -51,25 +43,13 @@ appId: ${APP_ID}
     notVisible: Press and hold me.*
     timeout: 20000
 
-# A deck can sit at the top. Expanded, the newest toast stays next to the edge.
+# A stack can sit at the top. Open, the newest toast stays next to the edge.
 - tapOn:
-    id: Stacked deck at the top
-- assertVisible: Storage almost full
+    id: Top stack
+- assertVisible: New comment
 - takeScreenshot: 4-top-deck
-- tapOn: Storage almost full
+- tapOn: New comment
 - assertVisible:
-    text: Saved to your library
-    below: Syncing in the background
+    text: Build passed
+    below: Review requested
 - takeScreenshot: 5-top-deck-expanded
-
-- stopApp
-- launchApp
-- tapOn:
-    id: Showcase
-- scrollUntilVisible:
-    element:
-      id: Stacked deck
-- tapOn:
-    id: Stacked deck
-- assertVisible: Storage almost full
-- takeScreenshot: 6-bottom-deck

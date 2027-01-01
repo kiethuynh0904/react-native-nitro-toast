@@ -1,0 +1,12 @@
+# Opens the screen with the edge cases. Used by the other flows.
+appId: ${APP_ID}
+---
+- launchApp
+- tapOn:
+    id: Playground
+- scrollUntilVisible:
+    element:
+      id: Test cases
+    visibilityPercentage: 100
+- tapOn:
+    id: Test cases
