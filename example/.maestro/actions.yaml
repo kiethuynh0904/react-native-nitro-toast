@@ -8,18 +8,18 @@ appId: ${APP_ID}
     id: Dismiss reason
 - takeScreenshot: 9-action
 - tapOn: Undo
-- assertVisible: Message restored
+- assertVisible: .*Message restored
 - assertVisible: .*Last dismissal. action.*
-- assertNotVisible: Message archived
+- assertNotVisible: .*Message archived
 - extendedWaitUntil:
-    notVisible: Message restored
+    notVisible: .*Message restored
     timeout: 20000
 
 # Swiping reports "user". The points are explicit because a DOWN swipe from an
 # element ends at 90% of the screen, which is above a toast at the bottom.
 - tapOn:
     id: Dismiss reason
-- assertVisible: Message archived
+- assertVisible: .*Message archived
 - swipe:
     start: 50%, 93%
     end: 50%, 99%

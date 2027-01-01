@@ -1,0 +1,24 @@
+# Toasts follow React Native's right-to-left layout. Run last: it resets the app.
+appId: ${APP_ID}
+---
+- runFlow: open-test-cases.yaml
+- tapOn:
+    id: Right to left
+- launchApp
+- tapOn:
+    id: Inbox
+- tapOn:
+    id: Archive Lan Tran
+- assertVisible:
+    text: Undo
+    leftOf: .*Photos from the Da Lat trip
+- takeScreenshot: 18-rtl
+- tapOn: Undo
+- tapOn:
+    id: Back
+- tapOn:
+    id: Team activity
+- assertVisible: Version 2.4 is live
+- takeScreenshot: 19-rtl-stack
+- launchApp:
+    clearState: true

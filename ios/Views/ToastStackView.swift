@@ -81,10 +81,10 @@ private struct ToastsView: View {
             isExpanded: isExpanded,
             hasActiveButtons: isExpanded || row.age == 0,
             // Tapping a collapsed deck expands it.
-            isPressable: isExpanded || toasts.count == 1
-        ) {
-            viewModel.dismiss(row.toast.id, reason: .user)
-        }
+            isPressable: isExpanded || toasts.count == 1,
+            onRemove: { viewModel.dismiss(row.toast.id, reason: .user) },
+            onExpand: { viewModel.setExpanded(true, at: position) }
+        )
     }
 
     // MARK: - iOS 16+ — AnyLayout morph
@@ -155,8 +155,29 @@ private struct ToastRow: View {
     let hasActiveButtons: Bool
     let isPressable: Bool
     let onRemove: () -> Void
+    let onExpand: () -> Void
 
+    @Environment(\.layoutDirection) private var layoutDirection
+    /// Distance toward the trailing edge. SwiftUI mirrors it in right-to-left layouts.
     @State private var offsetX: CGFloat = 0
+
+    /// Swiping a toast toward the leading edge dismisses it.
+    private var swipeToDismiss: some Gesture {
+        // Unlike offsets, gesture values always grow to the right.
+        let trailing: CGFloat = layoutDirection == .rightToLeft ? -1 : 1
+        return DragGesture()
+            .onChanged { value in
+                offsetX = min(value.translation.width * trailing, 0)
+            }
+            .onEnded { value in
+                let predicted = (value.translation.width + value.velocity.width / 2) * trailing
+                if -predicted > 200 {
+                    onRemove()
+                } else {
+                    offsetX = 0
+                }
+            }
+    }
 
     var body: some View {
         if #available(iOS 17.0, *) {
@@ -164,23 +185,11 @@ private struct ToastRow: View {
                 toast: toast,
                 hasActiveButtons: hasActiveButtons,
                 isPressable: isPressable,
-                onRemove: onRemove
+                onRemove: onRemove,
+                onExpand: onExpand
             )
             .offset(x: offsetX)
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        offsetX = min(value.translation.width, 0)
-                    }
-                    .onEnded { value in
-                        let predicted = value.translation.width + (value.velocity.width / 2)
-                        if -predicted > 200 {
-                            onRemove()
-                        } else {
-                            offsetX = 0
-                        }
-                    }
-            )
+            .gesture(swipeToDismiss)
             .visualEffect { [isExpanded, isTop, scale, offsetY] content, _ in
                 content
                     .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
@@ -198,23 +207,11 @@ private struct ToastRow: View {
                 toast: toast,
                 hasActiveButtons: hasActiveButtons,
                 isPressable: isPressable,
-                onRemove: onRemove
+                onRemove: onRemove,
+                onExpand: onExpand
             )
             .offset(x: offsetX)
-            .gesture(
-                DragGesture()
-                    .onChanged { value in
-                        offsetX = min(value.translation.width, 0)
-                    }
-                    .onEnded { value in
-                        let predicted = value.translation.width + (value.velocity.width / 2)
-                        if -predicted > 200 {
-                            onRemove()
-                        } else {
-                            offsetX = 0
-                        }
-                    }
-            )
+            .gesture(swipeToDismiss)
             .scaleEffect(isExpanded ? 1 : scale, anchor: isTop ? .top : .bottom)
             .offset(y: isExpanded ? 0 : offsetY)
             .zIndex(toast.isDeleting ? 1000 : 0)
@@ -234,12 +231,13 @@ private struct ToastView: View {
     let hasActiveButtons: Bool
     let isPressable: Bool
     let onRemove: () -> Void
+    let onExpand: () -> Void
 
     var body: some View {
         ToastCardView(
             toast: toast,
-            showsTitle: false,
             hasActiveButtons: hasActiveButtons,
+            onPress: isPressable ? toast.config.onPress : onExpand,
             onClose: onRemove
         )
         .reportsToastFrame()

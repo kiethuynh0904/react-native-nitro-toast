@@ -46,7 +46,7 @@ private struct ToastRow: View {
     private static let maxTapMovement: CGFloat = 10
 
     var body: some View {
-        ToastCardView(toast: toast)
+        ToastCardView(toast: toast, onPress: toast.config.onPress)
             .reportsToastFrame()
             .padding(.horizontal, 15)
             .frame(maxWidth: toast.maxWidth)

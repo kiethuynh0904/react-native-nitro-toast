@@ -67,6 +67,10 @@ data class Toast(
                 AlertToastType.DEFAULT -> "Notice"
             }
 
+    /** The title drawn on the card, if any. Stacked toasts only show their message. */
+    val visibleTitle: String?
+        get() = title.takeIf { config.presentation == PresentationToastType.ALERT && it.isNotEmpty() }
+
     val fontFamily: FontFamily?
         get() =
             config.fontFamily?.let { name ->
