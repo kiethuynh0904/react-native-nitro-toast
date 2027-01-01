@@ -1,0 +1,5 @@
+# The flows that run in dark mode.
+appId: ${APP_ID}
+---
+- runFlow: dark.yaml
+- runFlow: rtl.yaml

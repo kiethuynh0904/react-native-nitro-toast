@@ -51,9 +51,6 @@ finish() {
   cp -R "$HOME/.maestro/tests/." "$root/screenshots/" || true
 }
 trap finish EXIT
-maestro test -e APP_ID="$app_id" "$flows/scenes.yaml"
-maestro test -e APP_ID="$app_id" "$flows/toasts.yaml"
-maestro test -e APP_ID="$app_id" "$flows/actions.yaml"
+maestro test -e APP_ID="$app_id" "$flows/suite-light.yaml"
 dark_mode
-maestro test -e APP_ID="$app_id" "$flows/dark.yaml"
-maestro test -e APP_ID="$app_id" "$flows/rtl.yaml"
+maestro test -e APP_ID="$app_id" "$flows/suite-dark.yaml"
