@@ -1,156 +1,156 @@
+# react-native-nitro-toast
+
 [![npm](https://img.shields.io/npm/v/react-native-nitro-toast)](https://www.npmjs.com/package/react-native-nitro-toast)
-[![license](https://img.shields.io/npm/l/react-native-nitro-toast)](https://github.com/kiethuynh0904/react-native-nitro-toast/blob/master/LICENSE)
 [![downloads](https://img.shields.io/npm/dm/react-native-nitro-toast)](https://www.npmjs.com/package/react-native-nitro-toast)
+[![license](https://img.shields.io/npm/l/react-native-nitro-toast)](./LICENSE)
 
-# 🚀 react-native-nitro-toast
+Native toasts for React Native. SwiftUI on iOS, Jetpack Compose on Android, connected
+with [Nitro Modules](https://nitro.margelo.com).
 
-## Why Nitro Toast?
+![The example app on iOS and Android: toast types, undo, a new mail, an upload and a stack of toasts](./docs/demo.gif)
 
-**react-native-nitro-toast** is a lightweight, native-powered toast notification library for React Native, built with SwiftUI (iOS) and Jetpack Compose (Android). It is designed for:
+- **Six types**, with colors for light and dark mode
+- **Action button**, tap handler and count badge
+- **Promises**: one toast goes from loading to success or error
+- **Stacks**: several toasts in a deck that opens when tapped
+- **Gestures**: swipe to dismiss, hold to pause the timer
+- **Your style**: colors, icon, font, position, haptics
 
-- ⚡ **100% Native UI** — zero bridge, TurboModule-native
-- 🚀 **Smooth Animations** — powered by SwiftUI & Compose
-- 🎯 **Simple API** — with sensible defaults and full TypeScript support
-- 🎨 **Highly Customizable** — override colors, icons, positions, haptics
+## Install
 
-> ⚠️ **Looking for full layout customization (e.g. JSX content)?**  
-> Consider using a JavaScript-based solution like [`react-native-toast-message`](https://github.com/calintamas/react-native-toast-message) instead.
-
-## 📸 Preview
-
-### 🔔 Alert Style (Default)
-
-![iOS Toast Demo](./docs/ios-demo.gif)
-
-<details>
-<summary>🟢 Android</summary>
-
-![Android Toast Demo](./docs/android-demo.gif)
-</details>
-
-### 🍞 Stacked Presentation
-
-https://github.com/user-attachments/assets/a4ba0016-3b17-4b50-9b58-09357eb10047
-
-Check out the [stacked presentation guide](./docs/stacked.md) for more info.
-
-> 🔥 Native animations with ultra-smooth transitions on both platforms.
-
-## ✨ Features
-
-- **Display modes**: `alert` or `stacked`
-- **Predefined Types**: `success`, `error`, `info`, `warning`, `default`, `loading`
-- **Promise-based toasts** (loading → success/error)
-- **Highly Customizable**:
-  - Position: `top` / `bottom`
-  - Duration-based or sticky
-  - Color overrides (`titleColor`, `messageColor`, `backgroundColor`)
-  - [Custom icon support](./docs/CUSTOM_ICON.md) (via `iconUri`)
-  - Custom font support (via `fontFamily`)
-- **Light and dark mode** by default
-- **Haptic Feedback Support**
-- **Safe-area aware**
-- **Gesture Dismissal** (swipe to dismiss)
-- **Auto Dismiss Pause** when holding
-
-## 📦 Installation
-
-See the [INSTALLATION.md](./docs/INSTALLATION.md) guide for full setup, requirements, and platform instructions.
-
-## ✅ Compatibility
+```sh
+npm install react-native-nitro-toast react-native-nitro-modules
+cd ios && pod install
+```
 
 | | Requirement |
 |---|---|
-| React Native | **>= 0.78** |
-| React | >= 18 |
-| `react-native-nitro-modules` | >= 0.35 |
-| **New Architecture** | **Required** |
-| iOS | >= 15.1 (follows React Native's minimum) · visionOS 1.0 |
+| React Native | 0.78 or later, with the **New Architecture** |
+| React | 18 or later |
+| `react-native-nitro-modules` | 0.35 or later |
+| iOS | 15.1 or later, visionOS 1.0 |
 | Android | `minSdk` 23 |
 
-> Built on [Nitro Modules](https://nitro.margelo.com), which require React Native's
-> **New Architecture**. The legacy bridge (old architecture) is not supported.
+Expo needs a development build. See the [installation guide](./docs/INSTALLATION.md) for
+Expo and for haptics on Android.
 
-## 🔧 Quick Start
-
-Check out the [example app](./example) for a full working demo.
+## Show a toast
 
 ```tsx
-import { showToast, dismissToast, dismissAllToasts } from 'react-native-nitro-toast';
+import { showToast } from 'react-native-nitro-toast'
 
-// Basic usage
-showToast('Upload completed!');
+showToast('Your changes are live.', { type: 'success', title: 'Saved' })
+```
 
-// Advanced usage
-showToast('Upload completed!', {
+There is no provider or component to add. Call `showToast` from anywhere.
+
+## Recipes
+
+### Undo
+
+![Archiving a mail, then bringing it back with the Undo button of the toast](./docs/undo.gif)
+
+```tsx
+showToast(mail.subject, {
   type: 'success',
-  position: 'top',
-  duration: 3000,
-  title: 'Success',
-  backgroundColor: '#4CAF50',
-  messageColor: '#FFFFFF',
-  haptics: true,
-});
-
-// Hide title completely
-showToast('Just a message, no title', {
-  title: '',
-  backgroundColor: '#333',
-});
-
-// Manual loading toast (useful for loading or sticky toasts)
-const id = showToast('Loading...', { type: 'loading' });
-// Dismiss the toast when your async work is done
-dismissToast(id);
-
-// Dismiss every visible toast at once
-dismissAllToasts();
+  title: 'Archived',
+  action: { label: 'Undo', onPress: () => restore(mail.id) },
+  onDismiss: (reason) => {
+    // Delete for real once Undo is no longer possible.
+    if (reason !== 'action') deleteMail(mail.id)
+  },
+})
 ```
 
-### ⚙️ Global defaults
+### Follow a promise
 
-Set app-wide defaults once (e.g. at startup). They merge on top of the built-in
-defaults and below each `showToast` call's own config:
+![A toast that changes from Uploading to Uploaded](./docs/promise.gif)
 
 ```tsx
-import { configure } from 'react-native-nitro-toast';
+import { showToastPromise } from 'react-native-nitro-toast'
 
-configure({ position: 'top', haptics: true });
+await showToastPromise(
+  uploadPhotos(),
+  {
+    loading: '24 photos to your library',
+    success: (count) => `${count} photos are in your library`,
+    error: (e) => (e instanceof Error ? e.message : 'Something went wrong'),
+  },
+  {
+    position: 'top',
+    loading: { title: 'Uploading' },
+    success: { title: 'Uploaded' },
+    error: { title: 'Upload stopped' },
+  }
+)
 ```
 
-### ⏳ Promise-based Toasts
+It returns the result of your promise, and throws again when the promise fails.
+
+### Stack several toasts
+
+![A stack of three toasts that opens into a list when tapped](./docs/stacked.gif)
 
 ```tsx
-import { showToastPromise } from 'react-native-nitro-toast';
-
-// Example: Show a toast for an async upload process
-function handleUpload() {
-  showToastPromise(
-    uploadFile(), // Replace with your async function returning a promise
-    {
-      loading: 'Uploading your file...',
-      success: result => result.message,
-      error: error => error instanceof Error ? error.message : 'Upload failed. Please try again.',
-    },
-    {
-      position: 'top',
-      haptics: true,
-      loading: { title: 'Uploading' },
-    }
-  );
-}
+showToast('Lan asked for a review', { type: 'warning', presentation: 'stacked' })
+showToast('Version 2.4 is live', { type: 'success', presentation: 'stacked' })
 ```
-## 📚 Guides & Documentation
 
-- **[Custom Icons](./docs/CUSTOM_ICON.md)**: Learn how to use `react-native-vector-icons` or local images.
-- **[Stacked Toasts](./docs/stacked.md)**: See how to manage multiple queued toasts.
+Behind an open stack, iOS blurs the screen and Android dims it. More in the
+[stack guide](./docs/stacked.md).
 
-## 🛠 Configuration Options
+### Open something on tap
+
+```tsx
+const id = showToast('The keys are at the front desk', {
+  type: 'info',
+  title: 'Mira Okafor',
+  badgeCount: 3,
+  onPress: () => {
+    navigation.navigate('Inbox')
+    dismissToast(id)
+  },
+})
+```
+
+### Update or dismiss a toast
+
+```tsx
+const id = showToast('Syncing', { type: 'loading' }) // stays until you dismiss it
+
+showToast('Synced', { toastId: id, type: 'success' }) // replaces it in place
+dismissToast(id)
+dismissAllToasts()
+```
+
+### Use your own colors
+
+```tsx
+showToast('Welcome to the team', {
+  backgroundColor: '#4338CA',
+  useOverlay: false, // fill the card; text and icon turn white or dark to stay readable
+})
+```
+
+For your own icon, see the [icon guide](./docs/CUSTOM_ICON.md).
+
+### Set defaults for the whole app
+
+```tsx
+import { configure } from 'react-native-nitro-toast'
+
+configure({ position: 'top', haptics: true })
+```
+
+Options in a `showToast` call win over these.
+
+## Options
+
+The second argument of `showToast`. Every option is optional.
 
 | Prop             | Type                         | Default     | Description                                |
 |------------------|------------------------------|-------------|--------------------------------------------|
 | `type`           | `success`, `error`, `info`, `warning`, `default`, `loading` | `'default'` | Predefined visual styles, including loading indicator |
-| `message`        | `string`                     | (required)  | Toast message                              |
 | `title`          | `string`                     | `null`      | Optional title. Pass empty string `""` to hide title completely |
 | `fontFamily`     | `string`                     | `null`      | Font family, e.g. `Rubik`. On Android it is the file name in `assets/fonts`: `Rubik.ttf`, plus `Rubik_bold.ttf` for the title. |
 | `duration`       | `number` (MS)                | `4000`      | Auto-dismiss duration (0 for sticky/manual)       |
@@ -169,48 +169,26 @@ function handleUpload() {
 | `badgeCount`     | `number`                     | `undefined` | Count badge rendered on the toast (e.g. an unread inbox count). `<= 0` or omitted hides it; values over 99 display as `99+`. |
 | `action`         | `{ label: string, onPress: () => void }` | `undefined` | A button inside the toast, e.g. "Undo". Tapping it runs `onPress`, then dismisses the toast. |
 | `onDismiss`      | `(reason) => void`           | `undefined` | Runs once when the toast leaves the screen. `reason` is `'timeout'`, `'user'`, `'action'` or `'programmatic'`. |
+| `toastId`        | `string`                     | generated   | Id of the toast. Showing a toast with the id of one on screen updates that toast. |
 
-### Tappable toast with a count badge
+## Example app
 
-```ts
-import { showToast } from 'react-native-nitro-toast'
+The [example app](./example) has the screens from the video, and a playground that lets
+you try every option and copy the code.
 
-showToast('You have a new inbox message', {
-  type: 'info',
-  title: 'New message',
-  badgeCount: unreadCount,        // shows a count pill (e.g. "3", "99+")
-  onPress: () => navigation.navigate('Inbox'), // tap the toast to open it
-})
-```
+## Need JSX inside a toast?
 
-### Action button and dismiss reason
+Toasts are drawn by native code, so they can't hold React components. For that, use a
+JavaScript library such as
+[react-native-toast-message](https://github.com/calintamas/react-native-toast-message).
 
-```ts
-showToast('Message archived', {
-  type: 'success',
-  action: { label: 'Undo', onPress: () => restoreMessage(id) },
-  onDismiss: (reason) => {
-    // Only delete for real once Undo is no longer possible.
-    if (reason !== 'action') deleteMessage(id)
-  },
-})
-```
+## Contributing
 
-## 🤝 Contributing & Issues
-Contributions are always welcome! If you have an idea, find a bug, or want to help improve the library, please feel free to:
-- [Create an issue](https://github.com/kiethuynh0904/react-native-nitro-toast/issues) to report bugs or suggest features.
-- [Open a pull request](https://github.com/kiethuynh0904/react-native-nitro-toast/pulls) with your improvements.
+[Issues](https://github.com/kiethuynh0904/react-native-nitro-toast/issues) and
+[pull requests](https://github.com/kiethuynh0904/react-native-nitro-toast/pulls) are
+welcome. See the [roadmap](./docs/ROADMAP.md) for what is next, and the
+[changelog](./CHANGELOG.md) for what changed.
 
-## 👨‍💻 Author
+## License
 
-Made with ❤️ by [Kiet Huynh](https://github.com/kiethuynh0904)
-
-## 📝 Changelog
-
-See [CHANGELOG.md](./CHANGELOG.md) for release notes and version history.
-
-## 📝 License
-
-[MIT](./LICENSE)
-
-
+[MIT](./LICENSE). Made by [Kiet Huynh](https://github.com/kiethuynh0904).
