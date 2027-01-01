@@ -99,11 +99,6 @@ describe('showToast', () => {
     expect('onPress' in showCalls[0]!.config).toBe(false)
   })
 
-  test('forwards badgeCount to native', () => {
-    showToast('x', { badgeCount: 3 })
-    expect(showCalls[0]!.config.badgeCount).toBe(3)
-  })
-
   test('forwards action and onDismiss to native', () => {
     const action = { label: 'Undo', onPress: () => {} }
     const onDismiss = () => {}
@@ -112,12 +107,11 @@ describe('showToast', () => {
     expect(showCalls[0]!.config.onDismiss).toBe(onDismiss)
   })
 
-  test('onPress + badgeCount survive the defaults/configure merge', () => {
+  test('onPress survives the defaults/configure merge', () => {
     configure({ position: 'top' })
     const onPress = () => {}
-    showToast('x', { onPress, badgeCount: 7 })
+    showToast('x', { onPress })
     expect(showCalls[0]!.config.onPress).toBe(onPress)
-    expect(showCalls[0]!.config.badgeCount).toBe(7)
     expect(showCalls[0]!.config.position).toBe('top')
     configure({ position: 'bottom' }) // restore (avoid cross-test leak)
   })

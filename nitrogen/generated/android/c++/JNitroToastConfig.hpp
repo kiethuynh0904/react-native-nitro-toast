@@ -80,8 +80,6 @@ namespace margelo::nitro::nitrotoast {
       jni::local_ref<jni::JDouble> offset = this->getFieldValue(fieldOffset);
       static const auto fieldOnPress = clazz->getField<JFunc_void::javaobject>("onPress");
       jni::local_ref<JFunc_void::javaobject> onPress = this->getFieldValue(fieldOnPress);
-      static const auto fieldBadgeCount = clazz->getField<jni::JDouble>("badgeCount");
-      jni::local_ref<jni::JDouble> badgeCount = this->getFieldValue(fieldBadgeCount);
       static const auto fieldAction = clazz->getField<JToastAction>("action");
       jni::local_ref<JToastAction> action = this->getFieldValue(fieldAction);
       static const auto fieldOnDismiss = clazz->getField<JFunc_void_ToastDismissReason::javaobject>("onDismiss");
@@ -112,7 +110,6 @@ namespace margelo::nitro::nitrotoast {
             return JNICallable<JFunc_void, void()>(std::move(onPressRef));
           }
         }()) : std::nullopt,
-        badgeCount != nullptr ? std::make_optional(badgeCount->value()) : std::nullopt,
         action != nullptr ? std::make_optional(action->toCpp()) : std::nullopt,
         onDismiss != nullptr ? std::make_optional([&]() -> std::function<void(ToastDismissReason /* reason */)> {
           if (onDismiss->isInstanceOf(JFunc_void_ToastDismissReason_cxx::javaClassStatic())) [[likely]] {
@@ -132,7 +129,7 @@ namespace margelo::nitro::nitrotoast {
      */
     [[maybe_unused]]
     static jni::local_ref<JNitroToastConfig::javaobject> fromCpp(const NitroToastConfig& value) {
-      using JSignature = JNitroToastConfig(jni::alias_ref<jni::JString>, jni::alias_ref<JAlertToastType>, jni::alias_ref<JPresentationToastType>, double, jni::alias_ref<jni::JString>, jni::alias_ref<JPositionToastType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JFunc_void::javaobject>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JToastAction>, jni::alias_ref<JFunc_void_ToastDismissReason::javaobject>);
+      using JSignature = JNitroToastConfig(jni::alias_ref<jni::JString>, jni::alias_ref<JAlertToastType>, jni::alias_ref<JPresentationToastType>, double, jni::alias_ref<jni::JString>, jni::alias_ref<JPositionToastType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JFunc_void::javaobject>, jni::alias_ref<JToastAction>, jni::alias_ref<JFunc_void_ToastDismissReason::javaobject>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -154,7 +151,6 @@ namespace margelo::nitro::nitrotoast {
         value.maxToasts.has_value() ? jni::JDouble::valueOf(value.maxToasts.value()) : nullptr,
         value.offset.has_value() ? jni::JDouble::valueOf(value.offset.value()) : nullptr,
         value.onPress.has_value() ? JFunc_void_cxx::fromCpp(value.onPress.value()) : nullptr,
-        value.badgeCount.has_value() ? jni::JDouble::valueOf(value.badgeCount.value()) : nullptr,
         value.action.has_value() ? JToastAction::fromCpp(value.action.value()) : nullptr,
         value.onDismiss.has_value() ? JFunc_void_ToastDismissReason_cxx::fromCpp(value.onDismiss.value()) : nullptr
       );

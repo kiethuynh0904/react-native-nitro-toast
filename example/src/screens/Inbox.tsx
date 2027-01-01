@@ -96,7 +96,6 @@ const Inbox = () => {
       title: 'Mira Okafor',
       position: 'top',
       duration: 10000,
-      badgeCount: newMails.length,
       haptics: true,
       onPress: () => {
         setHasNewMail(true)

@@ -10,7 +10,7 @@ with [Nitro Modules](https://nitro.margelo.com).
 ![The example app on iOS and Android: toast types, undo, a new mail, an upload and a stack of toasts](./docs/demo.gif)
 
 - **Six types**, with colors for light and dark mode
-- **Action button**, tap handler and count badge
+- **Action button** and tap handler
 - **Promises**: one toast goes from loading to success or error
 - **Stacks**: several toasts in a deck that opens when tapped
 - **Gestures**: swipe to dismiss, hold to pause the timer
@@ -106,7 +106,6 @@ Behind an open stack, iOS blurs the screen and Android dims it. More in the
 const id = showToast('The keys are at the front desk', {
   type: 'info',
   title: 'Mira Okafor',
-  badgeCount: 3,
   onPress: () => {
     navigation.navigate('Inbox')
     dismissToast(id)
@@ -176,7 +175,6 @@ The second argument of `showToast`. Every option is optional.
 | `maxToasts`      | `number`                     | unlimited   | Max toasts kept on screen; the oldest is dismissed past the limit |
 | `offset`         | `number` (pt/dp)             | `0`         | Extra distance from the edge on the `position` side (added to the safe-area inset) |
 | `onPress`        | `() => void`                 | `undefined` | Runs when the user taps the toast body. The tap does not dismiss the toast. In a collapsed `stacked` deck with several toasts, a tap expands the deck instead. |
-| `badgeCount`     | `number`                     | `undefined` | Count badge rendered on the toast (e.g. an unread inbox count). `<= 0` or omitted hides it; values over 99 display as `99+`. |
 | `action`         | `{ label: string, onPress: () => void }` | `undefined` | A button inside the toast, e.g. "Undo". Tapping it runs `onPress`, then dismisses the toast. |
 | `onDismiss`      | `(reason) => void`           | `undefined` | Runs once when the toast leaves the screen. `reason` is `'timeout'`, `'user'`, `'action'` or `'programmatic'`. |
 | `toastId`        | `string`                     | generated   | Id of the toast. Showing a toast with the id of one on screen updates that toast. |

@@ -96,9 +96,6 @@ export type NitroToastConfig = {
    * The tap does not dismiss the toast. In a collapsed `stacked` deck with several
    * toasts, a tap expands the deck instead. */
   onPress?: () => void
-  /** Unread/count badge rendered on the toast (e.g. an inbox message count). A
-   * value `<= 0` or omitted hides the badge; values above 99 display as `99+`. */
-  badgeCount?: number
   /** A button inside the toast, e.g. "Undo". Tapping it dismisses the toast. */
   action?: ToastAction
   /** Invoked once when the toast leaves the screen, with the reason. Showing a toast

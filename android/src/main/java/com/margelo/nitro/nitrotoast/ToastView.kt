@@ -52,7 +52,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
@@ -116,7 +115,6 @@ fun toastCard(
             }
         }
 
-        toastBadge(toast)
         toastActionButton(toast, palette, isActive = hasActiveButtons)
 
         if (onClose != null) {
@@ -199,25 +197,6 @@ private fun Modifier.onButtonPress(
     isEnabled: Boolean = true,
     onPress: () -> Unit,
 ): Modifier = if (isActive) clickable(enabled = isEnabled, role = Role.Button, onClick = onPress) else this
-
-/** Count pill, e.g. "3" or "99+". */
-@Composable
-private fun toastBadge(toast: Toast) {
-    val badge = toast.badgeText ?: return
-    Spacer(modifier = Modifier.width(8.dp))
-    Box(
-        modifier =
-            Modifier
-                .background(Color(0xFFDC2626), CircleShape)
-                .padding(horizontal = 6.dp, vertical = 2.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            text = badge,
-            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White),
-        )
-    }
-}
 
 /** Button that runs the toast's action, then dismisses it. */
 @Composable
