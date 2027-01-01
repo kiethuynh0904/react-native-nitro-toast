@@ -293,6 +293,7 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: 1
 
       - name: Restore compiled objects
+        id: ccache
         if: steps.app.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v6
         with:
@@ -331,8 +332,11 @@ jobs:
           ccache --evict-older-than 1h
           du -sh ~/Library/Caches/ccache
 
+      # About 400 MB. Pull requests reuse the one from master instead of each saving their own.
       - name: Save compiled objects
-        if: steps.app.outputs.cache-hit != 'true'
+        if: >-
+          steps.app.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/master' || steps.ccache.outputs.cache-matched-key == '')
         uses: actions/cache/save@v6
         with:
           path: ~/Library/Caches/ccache
