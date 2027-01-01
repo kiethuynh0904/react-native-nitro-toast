@@ -4,7 +4,7 @@
 > Please ensure your setup meets the [minimum requirements](https://nitro.margelo.com/docs/minimum-requirements).
 
 **System Requirements**
-- React Native: **≥ 0.75.0**
+- React Native: **≥ 0.78**, with the New Architecture
 - iOS: **Xcode ≥ 16.0**
 - Android: **Kotlin ≥ 2.0.0**
 
@@ -40,7 +40,7 @@ Add the following permission to your `AndroidManifest.xml` if you want haptic fe
 
 ---
 
-Continue with the [Quick Start](../README.md#-quick-start) in the main README.
+Continue with [Show a toast](../README.md#show-a-toast) in the main README.
 
 ---
 
