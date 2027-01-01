@@ -8,5 +8,8 @@ appId: ${APP_ID}
     element:
       id: Test cases
     visibilityPercentage: 100
+# The button counts as visible behind the pinned footer. It is the last thing on the
+# page, so scroll to the end to clear the footer.
+- scroll
 - tapOn:
     id: Test cases
