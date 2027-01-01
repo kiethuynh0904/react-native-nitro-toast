@@ -14,6 +14,7 @@ with [Nitro Modules](https://nitro.margelo.com).
 - **Promises**: one toast goes from loading to success or error
 - **Stacks**: several toasts in a deck that opens when tapped
 - **Gestures**: swipe to dismiss, hold to pause the timer
+- **Accessible**: read aloud by VoiceOver and TalkBack, with right-to-left layouts
 - **Your style**: colors, icon, font, position, haptics
 
 ## Install
@@ -143,6 +144,15 @@ configure({ position: 'top', haptics: true })
 ```
 
 Options in a `showToast` call win over these.
+
+## Accessibility
+
+- VoiceOver and TalkBack read a toast aloud when it appears or changes. Focus stays where
+  it is, and an error interrupts other speech on iOS.
+- People can press a toast, use its buttons, open a stack and dismiss it with a screen reader.
+- Toasts with a button or `onPress` stay for at least 10 seconds while VoiceOver or Switch
+  Control is on. Android uses the "Time to take action" setting of the phone.
+- Toasts are laid out right to left when the app is, `I18nManager.forceRTL` included.
 
 ## Options
 

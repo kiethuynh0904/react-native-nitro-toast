@@ -10,8 +10,13 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import androidx.annotation.RequiresPermission
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.facebook.react.modules.i18nmanager.I18nUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -119,9 +124,10 @@ object ToastManager {
                 state.add(Toast(id = toastId, message = message, config = config))
                 enforceMaxToasts(config)
             }
+            announce(toastId)
 
             toastJobs[toastId]?.cancel()
-            toastJobs[toastId] = scope.launch { runLifecycle(toastId, config) }
+            toastJobs[toastId] = scope.launch { runLifecycle(toastId, config, accessibleDuration(activity, config)) }
         }
     }
 
@@ -151,6 +157,28 @@ object ToastManager {
             delay(ANIMATION_DURATION_MS)
             state.update(toastId) { it.copy(isUpdating = false) }
         }
+    }
+
+    /** Reads a toast aloud without moving the TalkBack focus. Does nothing when TalkBack is off. */
+    @Suppress("DEPRECATION")
+    private fun announce(toastId: String) {
+        val toast = state.find(toastId) ?: return
+        toastContainer?.announceForAccessibility(listOfNotNull(toast.visibleTitle, toast.message).joinToString())
+    }
+
+    /** The duration of a toast, or longer when the user asked Android for more time to act. */
+    private fun accessibleDuration(
+        context: Context,
+        config: NitroToastConfig,
+    ): Long {
+        val duration = config.duration.toLong()
+        if (duration <= 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return duration
+        val manager = context.getSystemService(AccessibilityManager::class.java) ?: return duration
+        var content = AccessibilityManager.FLAG_CONTENT_ICONS or AccessibilityManager.FLAG_CONTENT_TEXT
+        if (config.action != null || config.onPress != null) {
+            content = content or AccessibilityManager.FLAG_CONTENT_CONTROLS
+        }
+        return manager.getRecommendedTimeoutMillis(duration.toInt(), content).toLong()
     }
 
     /** Dismisses the oldest toasts beyond the cap, ignoring those already leaving. */
@@ -215,9 +243,13 @@ object ToastManager {
         removeContainer()
 
         val decorView = activity.window?.decorView as? ViewGroup ?: return
+        // Follow React Native, which can force or forbid right-to-left layouts.
+        val direction = if (I18nUtil.instance.isRTL(activity)) LayoutDirection.Rtl else LayoutDirection.Ltr
         val container =
             ComposeView(activity).apply {
-                setContent { toastList(state = state) }
+                setContent {
+                    CompositionLocalProvider(LocalLayoutDirection provides direction) { toastList(state = state) }
+                }
                 layoutParams =
                     ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -247,13 +279,14 @@ object ToastManager {
     private suspend fun runLifecycle(
         toastId: String,
         config: NitroToastConfig,
+        duration: Long,
     ) {
         delay(16) // let the hidden toast compose once, so that its entry animates
         state.update(toastId) { it.copy(isVisible = true) }
 
-        if (config.duration <= 0) return
+        if (duration <= 0) return
 
-        var remaining = config.duration.toLong() - ANIMATION_DURATION_MS
+        var remaining = duration - ANIMATION_DURATION_MS
         // Paused while held, or while the deck this toast belongs to is expanded.
         val paused =
             combine(state.heldToastIds, state.expandedPosition) { held, expanded ->

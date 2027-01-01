@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Alert } from 'react-native'
+import { Alert, I18nManager } from 'react-native'
 import { showToast, type ToastDismissReason } from 'react-native-nitro-toast'
 import { Header, ListRow, RowGroup, Screen } from '../components/ui'
 
@@ -97,6 +97,14 @@ const TestCases = () => {
           title="Bottom stack"
           subtitle="The first tap opens it, the next presses a toast"
           onPress={() => showDeck('bottom')}
+        />
+        <ListRow
+          icon="right-left"
+          title="Right to left"
+          subtitle={`Turned ${
+            I18nManager.isRTL ? 'on' : 'off'
+          }, changes after a restart`}
+          onPress={() => I18nManager.forceRTL(!I18nManager.isRTL)}
         />
       </RowGroup>
     </Screen>

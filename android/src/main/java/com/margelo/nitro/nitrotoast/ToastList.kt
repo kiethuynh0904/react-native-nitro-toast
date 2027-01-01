@@ -190,10 +190,11 @@ private fun BoxScope.stackedToastList(
                     ) {
                         toastCard(
                             toast = toast,
-                            showsTitle = false,
                             // Tapping a collapsed deck expands it.
                             isPressable = isExpanded || toasts.size == 1,
                             hasActiveButtons = isExpanded || age == 0,
+                            onExpand =
+                                { state.setExpanded(position, true) }.takeIf { !isExpanded && toasts.size > 1 },
                             onClose = { ToastManager.dismiss(toast.id, ToastDismissReason.USER) },
                         )
                     }

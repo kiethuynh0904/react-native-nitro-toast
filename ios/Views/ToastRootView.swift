@@ -14,6 +14,7 @@ struct ToastRootView: View {
             ToastStackView(position: .top)
             ToastStackView(position: .bottom)
         }
+        .environment(\.layoutDirection, .reactNative)
         .onPreferenceChange(ToastFramesKey.self) { frames in
             MainActor.assumeIsolated {
                 ToastViewModel.shared.toastFrames = frames

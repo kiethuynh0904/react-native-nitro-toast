@@ -5,9 +5,9 @@ appId: ${APP_ID}
 - takeScreenshot: 11-home
 - tapOn:
     id: Show error
-- assertVisible: Payment failed
+- assertVisible: .*Payment failed.*
 - extendedWaitUntil:
-    notVisible: Payment failed
+    notVisible: .*Payment failed.*
     timeout: 20000
 
 # Undo brings an archived mail back.
@@ -23,7 +23,7 @@ appId: ${APP_ID}
 # Tapping the toast opens the new mail, and the toast leaves.
 - tapOn:
     id: Get mail
-- tapOn: Mira Okafor
+- tapOn: .*Mira Okafor.*
 - assertVisible:
     id: Archive Mira Okafor
 - tapOn:
@@ -35,15 +35,15 @@ appId: ${APP_ID}
 - tapOn:
     id: Try it with a lost connection
 - extendedWaitUntil:
-    visible: Upload stopped
+    visible: .*Upload stopped.*
     timeout: 20000
 - takeScreenshot: 13-upload-failed
 - tapOn: Retry
 - extendedWaitUntil:
-    visible: Uploaded
+    visible: .*Uploaded.*
     timeout: 20000
 - extendedWaitUntil:
-    notVisible: Uploaded
+    notVisible: .*Uploaded.*
     timeout: 20000
 - tapOn:
     id: Back

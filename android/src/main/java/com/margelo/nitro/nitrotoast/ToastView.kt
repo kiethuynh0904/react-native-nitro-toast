@@ -45,6 +45,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -61,15 +65,17 @@ private val CardShape = RoundedCornerShape(16.dp)
 @Composable
 fun toastCard(
     toast: Toast,
-    showsTitle: Boolean = true,
     isPressable: Boolean = true,
     /** Off for cards covered by the front card of a deck, so that a tap expands the deck. */
     hasActiveButtons: Boolean = true,
+    /** Opens the deck of a collapsed card, for TalkBack. Touches are handled by the deck. */
+    onExpand: (() -> Unit)? = null,
     /** Adds a close button when set. */
     onClose: (() -> Unit)? = null,
 ) {
     val palette = toast.palette(isDark = isSystemInDarkTheme())
-    val hasTitle = showsTitle && toast.title.isNotEmpty()
+    val visibleTitle = toast.visibleTitle
+    val hasTitle = visibleTitle != null
     // Toasts can change type in place, e.g. from loading to success.
     val surface by animateColorAsState(targetValue = palette.surface, label = "surface")
     val border by animateColorAsState(targetValue = palette.border, label = "border")
@@ -84,6 +90,7 @@ fun toastCard(
                 .shadow(6.dp, CardShape)
                 .background(surface, CardShape)
                 .border(1.dp, border, CardShape)
+                .toastSemantics(toast, isCovered = !hasActiveButtons, onExpand = onExpand)
                 .onToastPress(toast.config.onPress.takeIf { isPressable })
                 .heightIn(min = 56.dp)
                 .padding(start = 14.dp, end = if (onClose == null) 12.dp else 8.dp, top = 10.dp, bottom = 10.dp),
@@ -93,8 +100,8 @@ fun toastCard(
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            if (hasTitle) {
-                Crossfade(targetState = toast.title, label = "toastTitle") { title ->
+            if (visibleTitle != null) {
+                Crossfade(targetState = visibleTitle, label = "toastTitle") { title ->
                     BasicText(text = title, style = toast.textStyle(14.sp, palette.title, isBold = true))
                 }
             }
@@ -145,6 +152,30 @@ private fun Toast.textStyle(
             if (isBold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL,
         ),
 )
+
+/** Makes the texts of a toast one element, which TalkBack can press and dismiss. */
+private fun Modifier.toastSemantics(
+    toast: Toast,
+    isCovered: Boolean,
+    onExpand: (() -> Unit)?,
+): Modifier =
+    if (isCovered) {
+        // A covered card can't be used until its deck opens.
+        clearAndSetSemantics { }
+    } else {
+        semantics(mergeDescendants = true) {
+            dismiss {
+                ToastManager.dismiss(toast.id, ToastDismissReason.USER)
+                true
+            }
+            if (onExpand != null) {
+                onClick {
+                    onExpand()
+                    true
+                }
+            }
+        }
+    }
 
 private fun Modifier.onToastPress(onPress: Func_void?): Modifier =
     if (onPress == null) {

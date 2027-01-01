@@ -97,17 +97,20 @@ class ToastViewModel: ObservableObject {
             triggerHaptics(for: config.type)
         }
 
+        ToastAccessibility.announce(toast)
+
         // Cancel any in-flight countdown for this toast (e.g. on update).
         countdownTasks[toast.id]?.cancel()
 
-        guard config.duration > 0 else {
+        let duration = ToastAccessibility.duration(for: config)
+        guard duration > 0 else {
             countdownTasks[toast.id] = nil
             return
         }
 
         countdownTasks[toast.id] = Task { [weak self] in
             guard let self else { return }
-            var remaining = config.duration / 1000
+            var remaining = duration / 1000
             let paused = self.pausedStream(for: toast)
 
             while remaining > 0 {

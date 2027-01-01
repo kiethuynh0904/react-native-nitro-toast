@@ -8,39 +8,39 @@ appId: ${APP_ID}
 - tapOn:
     id: Three at once
 - assertVisible:
-    text: Second
-    below: First
+    text: .*Second.*
+    below: .*First.*
 - assertVisible:
-    text: Third
-    below: Second
+    text: .*Third.*
+    below: .*Second.*
 - takeScreenshot: 1-call-order
 - extendedWaitUntil:
-    notVisible: Third
+    notVisible: .*Third.*
     timeout: 20000
 
 # Toasts with different positions keep their own place.
 - tapOn:
     id: Top and bottom together
 - assertVisible:
-    text: I stay at the bottom
-    below: I stay at the top
+    text: .*I stay at the bottom
+    below: .*I stay at the top
 - takeScreenshot: 2-both-edges
 - extendedWaitUntil:
-    notVisible: I stay at the top
+    notVisible: .*I stay at the top
     timeout: 20000
 
 # Holding a toast past its 8 s duration keeps it on screen.
 - tapOn:
     id: Hold to pause
-- assertVisible: Press and hold me.*
+- assertVisible: .*Press and hold me.*
 - swipe:
     start: 50%, 93%
     end: 50%, 93%
     duration: 10000
-- assertVisible: Press and hold me.*
+- assertVisible: .*Press and hold me.*
 - takeScreenshot: 3-held
 - extendedWaitUntil:
-    notVisible: Press and hold me.*
+    notVisible: .*Press and hold me.*
     timeout: 20000
 
 # A stack can sit at the top. Open, the newest toast stays next to the edge.

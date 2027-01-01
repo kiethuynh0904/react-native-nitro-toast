@@ -121,6 +121,11 @@ extension Toast {
         }
     }
 
+    /// The title drawn on the card. Stacked toasts only show their message.
+    var visibleTitle: String? {
+        config.presentation == .alert && !title.isEmpty ? title : nil
+    }
+
     /// The text rendered inside the count badge, or `nil` when no badge should
     /// show. Hidden for `nil`/`<= 0`; capped at `99+`. Pure (unit-mirrorable).
     var badgeText: String? {

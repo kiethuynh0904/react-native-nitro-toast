@@ -4,7 +4,7 @@ appId: ${APP_ID}
 - launchApp
 - tapOn:
     id: Show success
-- assertVisible: Your changes are live.
+- assertVisible: .*Your changes are live.
 - takeScreenshot: 7-dark
 - tapOn:
     id: Playground
