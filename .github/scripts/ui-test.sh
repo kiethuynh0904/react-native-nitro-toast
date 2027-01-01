@@ -13,6 +13,12 @@ case "$platform" in
     app_id=com.example
     adb install -r "$root/example/android/app/build/outputs/apk/release/app-release.apk"
     dark_mode() { adb shell cmd uimode night yes; }
+    # A busy emulator can show "Pixel Launcher isn't responding" on top of the app.
+    # The setting is read when the configuration changes, hence the night mode switch.
+    adb shell settings put global hide_error_dialogs 1
+    adb shell cmd uimode night yes
+    adb shell cmd uimode night no
+    adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
     ;;
   ios)
     app_id=org.reactjs.native.example.example
