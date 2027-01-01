@@ -17,6 +17,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Find out what changed
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # On a pull request, HEAD merges the PR into its base.
+      - name: Look for changes outside the docs
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- . ':(exclude)*.md' ':(exclude)docs'; then
+            echo "Only docs changed: skipping the native builds and UI tests."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     name: Typecheck, lint, test & build
     runs-on: ubuntu-latest
@@ -73,19 +97,37 @@ jobs:
 
   android:
     name: Build & test Android example
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # A change to the UI tests alone reuses the app that an earlier run built.
+      - name: Compute the app key
+        id: key
+        run: |
+          key=$(.github/scripts/app-key.sh)
+          echo "app=app-android-$key" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the built app
+        id: app
+        uses: actions/cache/restore@v6
+        with:
+          path: example/android/app/build/outputs/apk/release/app-release.apk
+          key: ${{ steps.key.outputs.app }}
+
       - name: Use Node
+        if: steps.app.outputs.cache-hit != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
           package-manager-cache: false
 
       - name: Use Bun
+        if: steps.app.outputs.cache-hit != 'true'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -97,13 +139,16 @@ jobs:
           java-version: 17
 
       - name: Install library dependencies
+        if: steps.app.outputs.cache-hit != 'true'
         run: bun install --frozen-lockfile
 
       - name: Install example dependencies
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: example
         run: bun install --frozen-lockfile
 
       - name: Cache Gradle
+        if: steps.app.outputs.cache-hit != 'true'
         uses: actions/cache@v6
         with:
           path: |
@@ -115,13 +160,23 @@ jobs:
       # One ABI is enough to prove that the Kotlin and C++ code compiles.
       # Release builds configure CMake before the codegen output it reads exists.
       - name: Generate codegen artifacts
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: example/android
         run: ./gradlew generateCodegenArtifactsFromSchema --no-daemon
 
       # A release build bundles the JS, so the UI test needs no Metro server.
       - name: Build
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: example/android
         run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+
+      # Saved before the UI test, so that a rerun after a failed test can use it.
+      - name: Save the built app
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: example/android/app/build/outputs/apk/release/app-release.apk
+          key: ${{ steps.key.outputs.app }}
 
       - name: Install Maestro
         run: |
@@ -155,6 +210,8 @@ jobs:
 
   ios:
     name: Build & test iOS example (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     # SwiftUI handles touches differently on iOS 18 and iOS 26, so test both.
     strategy:
       fail-fast: false
@@ -168,13 +225,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      # A change to the UI tests alone reuses the app that an earlier run built.
+      - name: Compute the app key
+        id: key
+        run: |
+          key=$(.github/scripts/app-key.sh)
+          echo "app=app-${{ matrix.os }}-$key" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the built app
+        id: app
+        uses: actions/cache/restore@v6
+        with:
+          path: example/ios/build/Build/Products/Release-iphonesimulator/example.app
+          key: ${{ steps.key.outputs.app }}
+
       - name: Use Node
+        if: steps.app.outputs.cache-hit != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
           package-manager-cache: false
 
       - name: Use Bun
+        if: steps.app.outputs.cache-hit != 'true'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -186,23 +259,55 @@ jobs:
           java-version: 17
 
       - name: Use Ruby
+        if: steps.app.outputs.cache-hit != 'true'
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
           bundler-cache: true
 
       - name: Install library dependencies
+        if: steps.app.outputs.cache-hit != 'true'
         run: bun install --frozen-lockfile
 
       - name: Install example dependencies
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: example
         run: bun install --frozen-lockfile
 
+      # Compiling React Native takes most of the build, and it rarely changes.
+      - name: Install ccache
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          brew install ccache
+          # React Native's ccache wrappers read their settings from environment variables
+          # that Xcode does not pass to the compiler, so this one has them built in.
+          cat > "$RUNNER_TEMP/clang" <<EOF
+          #!/bin/sh
+          export CCACHE_DIR="$HOME/Library/Caches/ccache"
+          export CCACHE_CONFIGPATH="$GITHUB_WORKSPACE/example/node_modules/react-native/scripts/xcode/ccache.conf"
+          exec "$(command -v ccache)" "$(xcrun -f clang)" "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/clang"
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+      - name: Restore compiled objects
+        id: ccache
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-${{ steps.key.outputs.app }}
+          restore-keys: ccache-app-${{ matrix.os }}-
+
       - name: Install pods
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: example/ios
         run: bundle exec pod install
 
       - name: Build
+        if: steps.app.outputs.cache-hit != 'true'
         working-directory: example/ios
         run: |
           xcodebuild -version
@@ -215,8 +320,35 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
             ARCHS=arm64 \
+            CC="$RUNNER_TEMP/clang" \
+            CLANG_ENABLE_EXPLICIT_MODULES=NO \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
+
+      - name: Drop compiled objects that this build did not use
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          ccache --show-stats
+          ccache --evict-older-than 1h
+          du -sh ~/Library/Caches/ccache
+
+      # About 400 MB. Pull requests reuse the one from master instead of each saving their own.
+      - name: Save compiled objects
+        if: >-
+          steps.app.outputs.cache-hit != 'true' &&
+          (github.ref == 'refs/heads/master' || steps.ccache.outputs.cache-matched-key == '')
+        uses: actions/cache/save@v6
+        with:
+          path: ~/Library/Caches/ccache
+          key: ccache-${{ steps.key.outputs.app }}
+
+      # Saved before the UI test, so that a rerun after a failed test can use it.
+      - name: Save the built app
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: example/ios/build/Build/Products/Release-iphonesimulator/example.app
+          key: ${{ steps.key.outputs.app }}
 
       - name: Install Maestro
         run: |

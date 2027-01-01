@@ -177,6 +177,16 @@ The example app lives in `example/`. It must be updated whenever a change affect
 
 ---
 
+## CI (`.github/workflows/ci.yml`)
+
+Every push to a PR runs typecheck, lint, unit tests and the nitrogen check, then builds the example app and runs the Maestro flows in `example/.maestro/` on Android 14, iOS 18 and iOS 26.
+
+- The built app is cached under a hash of every tracked file except docs and tests (`.github/scripts/app-key.sh`). A change to the flows alone skips the native build.
+- Changes to `*.md` and `docs/` alone skip the native jobs.
+- Add a new flow to `suite-light.yaml` or `suite-dark.yaml`, otherwise CI does not run it.
+
+---
+
 ## Quality Gates (required before any PR)
 
 - [ ] `bun run typecheck` — zero errors

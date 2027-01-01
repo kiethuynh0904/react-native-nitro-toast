@@ -1,0 +1,6 @@
+# The flows that run in light mode. One run, because starting Maestro takes a minute on iOS.
+appId: ${APP_ID}
+---
+- runFlow: scenes.yaml
+- runFlow: toasts.yaml
+- runFlow: actions.yaml
