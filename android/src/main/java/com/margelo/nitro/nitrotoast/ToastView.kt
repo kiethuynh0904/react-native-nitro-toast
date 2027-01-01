@@ -105,7 +105,7 @@ fun toastCard(
         }
 
         toastBadge(toast)
-        toastActionButton(toast, palette, isEnabled = hasActiveButtons)
+        toastActionButton(toast, palette, isActive = hasActiveButtons)
 
         if (onClose != null) {
             Spacer(modifier = Modifier.width(4.dp))
@@ -117,7 +117,7 @@ fun toastCard(
                         // Larger touch area without making the card taller.
                         .requiredSize(width = 40.dp, height = 48.dp)
                         .clip(CircleShape)
-                        .clickable(enabled = hasActiveButtons, role = Role.Button) { onClose() },
+                        .onButtonPress(isActive = hasActiveButtons) { onClose() },
             ) {
                 Image(
                     imageVector = Icons.Filled.Close,
@@ -153,6 +153,13 @@ private fun Modifier.onToastPress(onPress: Func_void?): Modifier =
         clickable(interactionSource = null, indication = null) { onPress.invoke() }
     }
 
+/** An inactive button lets taps through to the deck. A disabled `clickable` would swallow them. */
+private fun Modifier.onButtonPress(
+    isActive: Boolean,
+    isEnabled: Boolean = true,
+    onPress: () -> Unit,
+): Modifier = if (isActive) clickable(enabled = isEnabled, role = Role.Button, onClick = onPress) else this
+
 /** Count pill, e.g. "3" or "99+". */
 @Composable
 private fun toastBadge(toast: Toast) {
@@ -177,7 +184,7 @@ private fun toastBadge(toast: Toast) {
 private fun toastActionButton(
     toast: Toast,
     palette: ToastPalette,
-    isEnabled: Boolean,
+    isActive: Boolean,
 ) {
     val action = toast.config.action ?: return
     val shape = RoundedCornerShape(10.dp)
@@ -189,7 +196,7 @@ private fun toastActionButton(
                 .clip(shape)
                 .background(palette.actionBackground)
                 // A toast playing its exit animation no longer reacts.
-                .clickable(enabled = isEnabled && !toast.isRemoving, role = Role.Button) {
+                .onButtonPress(isActive = isActive, isEnabled = !toast.isRemoving) {
                     action.onPress.invoke()
                     ToastManager.dismiss(toast.id, ToastDismissReason.ACTION)
                 }.heightIn(min = 36.dp)
