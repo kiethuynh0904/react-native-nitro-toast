@@ -36,7 +36,7 @@ const Upload = () => {
           success: { title: 'Uploaded' },
           error: {
             title: 'Upload stopped',
-            duration: 8000,
+            duration: 10000,
             action: { label: 'Retry', onPress: () => upload(true) },
           },
         }

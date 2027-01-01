@@ -78,7 +78,7 @@ const Inbox = () => {
       type: 'success',
       title: 'Archived',
       position: 'bottom',
-      duration: 5000,
+      duration: 8000,
       haptics: true,
       action: {
         label: 'Undo',
@@ -95,7 +95,7 @@ const Inbox = () => {
       type: 'info',
       title: 'Mira Okafor',
       position: 'top',
-      duration: 6000,
+      duration: 10000,
       badgeCount: newMails.length,
       haptics: true,
       onPress: () => {
