@@ -29,8 +29,11 @@ case "$platform" in
     ;;
   ios)
     app_id=org.reactjs.native.example.example
+    # A runner has simulators of several iOS versions. Use the version Xcode builds for.
+    ios=$(xcrun --sdk iphonesimulator --show-sdk-version | cut -d. -f1)
     device=$(xcrun simctl list devices available --json |
-      jq -r '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid')
+      jq -r --arg ios "$ios" '[.devices | to_entries[] | select(.key | test("iOS-" + $ios + "-")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid // empty')
+    [ -n "$device" ] || { echo "::error::No iPhone simulator with iOS $ios"; exit 1; }
     xcrun simctl list devices | grep -B30 "$device" | grep -E "^--|$device"
     xcrun simctl boot "$device"
     xcrun simctl bootstatus "$device"
