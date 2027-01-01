@@ -107,7 +107,6 @@ export function ToastPreview({
   title,
   message,
   action,
-  badge,
   color,
   icon,
   fontFamily,
@@ -117,7 +116,6 @@ export function ToastPreview({
   title?: string
   message: string
   action?: string
-  badge?: string
   /** Fills the card. The app only offers dark colors, so the content is white. */
   color?: string
   /** Replaces the icon of the type. */
@@ -165,11 +163,6 @@ export function ToastPreview({
           {message}
         </Text>
       </View>
-      {badge ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-      ) : null}
       {action ? (
         <View style={[styles.action, { backgroundColor: actionFill }]}>
           <Text
@@ -211,15 +204,6 @@ const styles = StyleSheet.create({
   // Android only has a regular and a bold file of a custom font.
   bold: { fontWeight: '700' },
   message: { fontSize: 13, includeFontPadding: false },
-  badge: {
-    minWidth: 22,
-    alignItems: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 999,
-    backgroundColor: '#DC2626',
-  },
-  badgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   action: {
     minHeight: 36,
     paddingHorizontal: 14,

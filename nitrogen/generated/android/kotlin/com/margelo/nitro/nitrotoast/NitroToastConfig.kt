@@ -70,9 +70,6 @@ data class NitroToastConfig(
   val onPress: Func_void?,
   @DoNotStrip
   @Keep
-  val badgeCount: Double?,
-  @DoNotStrip
-  @Keep
   val action: ToastAction?,
   @DoNotStrip
   @Keep
@@ -81,8 +78,8 @@ data class NitroToastConfig(
   /**
    * Create a new instance of NitroToastConfig from Kotlin
    */
-  constructor(toastId: String?, type: AlertToastType, presentation: PresentationToastType, duration: Double, title: String?, position: PositionToastType, backgroundColor: String?, titleColor: String?, messageColor: String?, useOverlay: Boolean, haptics: Boolean?, iconUri: String?, fontFamily: String?, maxWidth: Double?, maxToasts: Double?, offset: Double?, onPress: (() -> Unit)?, badgeCount: Double?, action: ToastAction?, onDismiss: ((reason: ToastDismissReason) -> Unit)?):
-         this(toastId, type, presentation, duration, title, position, backgroundColor, titleColor, messageColor, useOverlay, haptics, iconUri, fontFamily, maxWidth, maxToasts, offset, onPress?.let { Func_void_java(it) }, badgeCount, action, onDismiss?.let { Func_void_ToastDismissReason_java(it) })
+  constructor(toastId: String?, type: AlertToastType, presentation: PresentationToastType, duration: Double, title: String?, position: PositionToastType, backgroundColor: String?, titleColor: String?, messageColor: String?, useOverlay: Boolean, haptics: Boolean?, iconUri: String?, fontFamily: String?, maxWidth: Double?, maxToasts: Double?, offset: Double?, onPress: (() -> Unit)?, action: ToastAction?, onDismiss: ((reason: ToastDismissReason) -> Unit)?):
+         this(toastId, type, presentation, duration, title, position, backgroundColor, titleColor, messageColor, useOverlay, haptics, iconUri, fontFamily, maxWidth, maxToasts, offset, onPress?.let { Func_void_java(it) }, action, onDismiss?.let { Func_void_ToastDismissReason_java(it) })
 
   companion object {
     /**
@@ -92,8 +89,8 @@ data class NitroToastConfig(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(toastId: String?, type: AlertToastType, presentation: PresentationToastType, duration: Double, title: String?, position: PositionToastType, backgroundColor: String?, titleColor: String?, messageColor: String?, useOverlay: Boolean, haptics: Boolean?, iconUri: String?, fontFamily: String?, maxWidth: Double?, maxToasts: Double?, offset: Double?, onPress: Func_void?, badgeCount: Double?, action: ToastAction?, onDismiss: Func_void_ToastDismissReason?): NitroToastConfig {
-      return NitroToastConfig(toastId, type, presentation, duration, title, position, backgroundColor, titleColor, messageColor, useOverlay, haptics, iconUri, fontFamily, maxWidth, maxToasts, offset, onPress, badgeCount, action, onDismiss)
+    private fun fromCpp(toastId: String?, type: AlertToastType, presentation: PresentationToastType, duration: Double, title: String?, position: PositionToastType, backgroundColor: String?, titleColor: String?, messageColor: String?, useOverlay: Boolean, haptics: Boolean?, iconUri: String?, fontFamily: String?, maxWidth: Double?, maxToasts: Double?, offset: Double?, onPress: Func_void?, action: ToastAction?, onDismiss: Func_void_ToastDismissReason?): NitroToastConfig {
+      return NitroToastConfig(toastId, type, presentation, duration, title, position, backgroundColor, titleColor, messageColor, useOverlay, haptics, iconUri, fontFamily, maxWidth, maxToasts, offset, onPress, action, onDismiss)
     }
   }
 }

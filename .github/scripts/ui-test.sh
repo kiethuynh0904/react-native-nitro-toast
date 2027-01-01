@@ -19,6 +19,13 @@ case "$platform" in
     adb shell cmd uimode night yes
     adb shell cmd uimode night no
     adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+    # Toasts can expire before a busy emulator answers, so let it finish starting up.
+    for _ in $(seq 24); do
+      load=$(adb shell cat /proc/loadavg | cut -d. -f1)
+      echo "Emulator load: $load"
+      [ "$load" -lt 4 ] && break
+      sleep 5
+    done
     ;;
   ios)
     app_id=org.reactjs.native.example.example

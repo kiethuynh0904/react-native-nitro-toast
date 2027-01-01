@@ -11,8 +11,8 @@ direction, not a commitment — order and timing may change. Have a request? Ple
 
 ## ✅ Recently shipped
 
-- **Interaction** — tappable toasts (`onPress`), action buttons (`action`), a count
-  badge (`badgeCount`) and `onDismiss` with the reason.
+- **Interaction** — tappable toasts (`onPress`), action buttons (`action`) and
+  `onDismiss` with the reason.
 - **New look** with light and dark colors, shared by alert and stacked toasts.
 - **Accessibility and RTL**: VoiceOver and TalkBack read toasts aloud and can use their
   buttons, and toasts follow right-to-left layouts.

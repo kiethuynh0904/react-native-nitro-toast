@@ -18,7 +18,7 @@ public extension NitroToastConfig {
   /**
    * Create a new instance of `NitroToastConfig`.
    */
-  init(toastId: String?, type: AlertToastType, presentation: PresentationToastType, duration: Double, title: String?, position: PositionToastType, backgroundColor: String?, titleColor: String?, messageColor: String?, useOverlay: Bool, haptics: Bool?, iconUri: String?, fontFamily: String?, maxWidth: Double?, maxToasts: Double?, offset: Double?, onPress: (() -> Void)?, badgeCount: Double?, action: ToastAction?, onDismiss: ((_ reason: ToastDismissReason) -> Void)?) {
+  init(toastId: String?, type: AlertToastType, presentation: PresentationToastType, duration: Double, title: String?, position: PositionToastType, backgroundColor: String?, titleColor: String?, messageColor: String?, useOverlay: Bool, haptics: Bool?, iconUri: String?, fontFamily: String?, maxWidth: Double?, maxToasts: Double?, offset: Double?, onPress: (() -> Void)?, action: ToastAction?, onDismiss: ((_ reason: ToastDismissReason) -> Void)?) {
     self.init({ () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = toastId {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -91,12 +91,6 @@ public extension NitroToastConfig {
           let __closureWrapper = Func_void(__unwrappedValue)
           return bridge.create_Func_void(__closureWrapper.toUnsafe())
         }())
-      } else {
-        return .init()
-      }
-    }(), { () -> bridge.std__optional_double_ in
-      if let __unwrappedValue = badgeCount {
-        return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -286,18 +280,6 @@ public extension NitroToastConfig {
             __wrappedFunction.call()
           }
         }()
-      } else {
-        return nil
-      }
-    }()
-  }
-  
-  @inline(__always)
-  var badgeCount: Double? {
-    return { () -> Double? in
-      if bridge.has_value_std__optional_double_(self.__badgeCount) {
-        let __unwrapped = bridge.get_std__optional_double_(self.__badgeCount)
-        return __unwrapped
       } else {
         return nil
       }

@@ -79,7 +79,6 @@ const Playground = () => {
   const [presentation, setPresentation] =
     useState<PresentationToastType>('alert')
   const [hasAction, setHasAction] = useState(true)
-  const [hasBadge, setHasBadge] = useState(false)
   const [color, setColor] = useState<string>()
   const [hasCustomIcon, setHasCustomIcon] = useState(false)
   const [fontFamily, setFontFamily] = useState<string>()
@@ -118,7 +117,6 @@ const Playground = () => {
         onPress: () => showToast('Undone', { type: 'info', position }),
       },
     }),
-    ...(hasBadge && { badgeCount: 3 }),
     ...(color && { backgroundColor: color, useOverlay: false }),
     ...(iconUri && { iconUri }),
     ...(fontFamily && { fontFamily }),
@@ -142,7 +140,6 @@ const Playground = () => {
           title={presentation === 'alert' ? title : undefined}
           message={message}
           action={hasAction ? 'Undo' : undefined}
-          badge={hasBadge ? '3' : undefined}
           color={color}
           icon={hasCustomIcon ? 'face-smile' : undefined}
           fontFamily={fontFamily}
@@ -204,12 +201,6 @@ const Playground = () => {
         label="Action button"
         value={hasAction}
         onChange={setHasAction}
-        options={offOn}
-      />
-      <OptionRow
-        label="Badge"
-        value={hasBadge}
-        onChange={setHasBadge}
         options={offOn}
       />
       <View style={styles.colorRow}>
