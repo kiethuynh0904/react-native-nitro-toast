@@ -119,7 +119,7 @@ private fun BoxScope.stackedToastList(
         label = "scrim",
     )
     val spacing by animateDpAsState(
-        targetValue = if (isExpanded) 10.dp else (-40).dp,
+        targetValue = if (isExpanded) 10.dp else (-44).dp,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "spacing",
     )
@@ -158,7 +158,7 @@ private fun BoxScope.stackedToastList(
             key(toast.id) {
                 val age = if (position == PositionToastType.TOP) index else ordered.lastIndex - index
                 val scale by animateFloatAsState(
-                    targetValue = if (isExpanded) 1f else 1f - age.coerceAtMost(2) * 0.05f,
+                    targetValue = if (isExpanded) 1f else 1f - age.coerceAtMost(2) * 0.06f,
                     animationSpec =
                         spring(
                             dampingRatio = Spring.DampingRatioLowBouncy,
@@ -181,13 +181,13 @@ private fun BoxScope.stackedToastList(
                         onPaused = { state.setHeld(toast.id, it) },
                         onDismiss = { ToastManager.dismiss(toast.id, ToastDismissReason.USER) },
                     ) {
-                        stackedToastCard(
+                        toastCard(
                             toast = toast,
+                            showsTitle = false,
                             // Tapping a collapsed deck expands it.
                             isPressable = isExpanded || toasts.size == 1,
-                        ) {
-                            ToastManager.dismiss(toast.id, ToastDismissReason.USER)
-                        }
+                            onClose = { ToastManager.dismiss(toast.id, ToastDismissReason.USER) },
+                        )
                     }
                 }
             }

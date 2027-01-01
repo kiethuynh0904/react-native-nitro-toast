@@ -25,7 +25,6 @@
     "ios/**/*.mm",
     "ios/**/*.cpp",
     "ios/**/*.swift",
-    "ios/Assets.xcassets",
     "*.podspec",
     "README.md"
   ],

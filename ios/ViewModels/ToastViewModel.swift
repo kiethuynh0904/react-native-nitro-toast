@@ -215,6 +215,9 @@ class ToastViewModel: ObservableObject {
             window = PassthroughWindow(frame: UIScreen.main.bounds)
         }
         window.windowLevel = .alert + 1
+        // Follow an appearance the app forces, e.g. with `Appearance.setColorScheme`.
+        window.overrideUserInterfaceStyle = activeScene?.windows
+            .first { $0.isKeyWindow }?.overrideUserInterfaceStyle ?? .unspecified
         window.rootViewController = host
         window.isHidden = false
         toastWindow = window

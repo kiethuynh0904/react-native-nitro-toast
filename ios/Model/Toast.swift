@@ -45,32 +45,38 @@ extension Toast {
         config.maxWidth.map { CGFloat($0) } ?? ToastLayout.maxWidth
     }
 
-    var backgroundColor: Color {
+    /// Card colors, with the caller's own colors applied on top.
+    var palette: ToastPalette {
+        let base: ToastPalette
         if let hex = config.backgroundColor {
-            return Color(hex)
+            base = config.useOverlay ? .tinted(Color(hex)) : .solid(Color(hex))
+        } else {
+            let preset = ToastPalette.preset(for: config.type)
+            base = config.useOverlay ? preset : .solid(preset.accent)
         }
-
-        switch config.type {
-        case .success:
-            return Color.toastSuccess
-        case .error:
-            return Color.toastError
-        case .info:
-            return Color.toastInfo
-        case .warning:
-            return Color.toastWarning
-        case .loading:
-            return Color.toastDefault
-        case .default:
-            return Color.toastDefault
-        }
+        return ToastPalette(
+            accent: base.accent,
+            surface: base.surface,
+            tint: base.tint,
+            border: base.border,
+            title: config.titleColor.map { Color($0) } ?? base.title,
+            message: config.messageColor.map { Color($0) } ?? base.message,
+            actionLabel: base.actionLabel,
+            actionBackground: base.actionBackground
+        )
     }
 
-    var overlayColor: Color {
-        if config.useOverlay {
-            return backgroundColor.opacity(0.08)
+    /// Color of the message when no title is shown above it.
+    var soleMessageColor: Color {
+        config.messageColor.map { Color($0) } ?? palette.title
+    }
+
+    /// The caller's font, or the system font, scaled with Dynamic Type.
+    func font(size: CGFloat) -> Font {
+        if let family = config.fontFamily {
+            return .custom(family, size: size)
         }
-        return backgroundColor
+        return .system(size: UIFontMetrics.default.scaledValue(for: size))
     }
 
     var icon: ToastIcon {
@@ -78,27 +84,21 @@ extension Toast {
             return .image(uri: uri)
         }
 
+        let color = palette.accent
         switch config.type {
         case .success:
-            return .system(name: "checkmark.circle", color: iconColor)
+            return .system(name: "checkmark.circle.fill", color: color)
         case .error:
-            return .system(name: "exclamationmark.circle", color: iconColor)
+            return .system(name: "exclamationmark.circle.fill", color: color)
         case .info:
-            return .system(name: "info.circle", color: iconColor)
+            return .system(name: "info.circle.fill", color: color)
         case .warning:
-            return .system(name: "exclamationmark.triangle", color: iconColor)
+            return .system(name: "exclamationmark.triangle.fill", color: color)
         case .loading:
-            return .progress(color: iconColor)
+            return .progress(color: color)
         case .default:
-            return .system(name: "bell", color: iconColor)
+            return .system(name: "bell.fill", color: color)
         }
-    }
-
-    var iconColor: Color {
-        if config.useOverlay {
-            return backgroundColor
-        }
-        return .white
     }
 
     var title: String {
@@ -119,20 +119,6 @@ extension Toast {
         case .default:
             return "Notice"
         }
-    }
-
-    var titleColor: Color {
-        if let hex = config.titleColor {
-            return Color(hex)
-        }
-        return .primary
-    }
-
-    var messageColor: Color {
-        if let hex = config.messageColor {
-            return Color(hex)
-        }
-        return .secondary
     }
 
     /// The text rendered inside the count badge, or `nil` when no badge should

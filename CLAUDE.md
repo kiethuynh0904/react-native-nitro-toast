@@ -45,7 +45,8 @@ const NitroToastModule = NitroModules.createHybridObject<NitroToast>('NitroToast
 | `Views/ToastIconView.swift` | Icon renderer (predefined types + custom `iconUri`) |
 | `Model/Toast.swift` | `Toast` model (ObservableObject) |
 | `Helpers/Color+Extensions.swift` | Hex string → `Color` conversion |
-| `Assets.xcassets/` | Named color assets for each toast type |
+| `Model/ToastPalette.swift` | Light and dark colors of each toast type (keep in sync with `ToastPalette.kt`) |
+| `Views/ToastCardView.swift` | Toast card shared by both presentations |
 
 **iOS runtime flow:**
 1. `HybridNitroToast.show()` receives call from JS thread

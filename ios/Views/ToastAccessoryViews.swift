@@ -16,7 +16,7 @@ struct ToastBadgeView: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(Capsule().fill(Color.red))
+                .background(Capsule().fill(Color(UIColor(rgb: 0xDC2626))))
         }
     }
 }
@@ -24,7 +24,6 @@ struct ToastBadgeView: View {
 /// Button that runs the toast's action, then dismisses it.
 struct ToastActionButton: View {
     @ObservedObject var toast: Toast
-    let color: Color
 
     var body: some View {
         if let action = toast.config.action {
@@ -32,14 +31,16 @@ struct ToastActionButton: View {
                 ToastViewModel.shared.performAction(of: toast)
             } label: {
                 Text(action.label)
-                    .font(
-                        toast.config.fontFamily.map { Font.custom($0, size: 13) } ?? .footnote
-                    )
-                    .fontWeight(.bold)
+                    .font(toast.font(size: 13))
+                    .fontWeight(.semibold)
                     .lineLimit(1)
-                    .foregroundColor(color)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
+                    .foregroundStyle(toast.palette.actionLabel)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 36)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(toast.palette.actionBackground)
+                    )
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

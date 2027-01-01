@@ -136,13 +136,12 @@ private struct ToastsView: View {
 
     /// Older toasts peek out on the side facing away from the edge.
     private func offsetY(_ age: Int) -> CGFloat {
-        let offset = min(CGFloat(age) * 15, 30)
+        let offset = CGFloat(min(age, 2)) * 14
         return isTop ? offset : -offset
     }
 
     private func scale(_ age: Int) -> CGFloat {
-        let scale = min(CGFloat(age) * 0.1, 1)
-        return 1 - scale
+        1 - CGFloat(min(age, 2)) * 0.06
     }
 }
 
@@ -224,41 +223,13 @@ private struct ToastView: View {
     let onRemove: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            ToastIconView(toast: toast)
-            Text(toast.message)
-                .font(.footnote)
-            Spacer(minLength: 0)
-
-            ToastBadgeView(toast: toast)
-            // The card follows the system background, so the type color is readable here.
-            ToastActionButton(toast: toast, color: toast.backgroundColor)
-
-            Button {
-                onRemove()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.title2)
-            }
-        }
-        .foregroundStyle(Color.primary)
-        .padding(.vertical, 12)
-        .padding(.leading, 15)
-        .padding(.trailing, 10)
-        .background {
-            Capsule()
-                .fill(.background)
-                /// Shadows
-                .shadow(color: .black.opacity(0.06), radius: 3, x: -1, y: -3)
-                .shadow(color: .black.opacity(0.06), radius: 2, x: 1, y: 3)
-        }
-        .contentShape(Capsule())
-        .reportsToastFrame()
-        // Without a handler this gesture is off, so the deck receives the tap.
-        .gesture(
-            TapGesture().onEnded { toast.config.onPress?() },
-            including: isPressable && toast.config.onPress != nil ? .all : .subviews
-        )
-        .padding(.horizontal, 15)
+        ToastCardView(toast: toast, showsTitle: false, onClose: onRemove)
+            .reportsToastFrame()
+            // Without a handler this gesture is off, so the deck receives the tap.
+            .gesture(
+                TapGesture().onEnded { toast.config.onPress?() },
+                including: isPressable && toast.config.onPress != nil ? .all : .subviews
+            )
+            .padding(.horizontal, 15)
     }
 }
