@@ -1,7 +1,11 @@
-import React from 'react'
+import React, { useCallback } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { useNavigation } from '@react-navigation/native'
-import { showToast, type AlertToastType } from 'react-native-nitro-toast'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import {
+  dismissToast,
+  showToast,
+  type AlertToastType,
+} from 'react-native-nitro-toast'
 import {
   Button,
   ListRow,
@@ -51,14 +55,19 @@ const samples: readonly Sample[] = [
   },
 ]
 
+const sampleId = 'home-sample'
+
 const Home = () => {
   const t = useTheme()
   const navigation = useNavigation()
 
+  // Leaves with the screen, so it never covers the buttons of the next one.
+  useFocusEffect(useCallback(() => () => dismissToast(sampleId), []))
+
   const show = (sample: Sample) =>
     showToast(sample.message, {
       // One id, so the next type replaces the toast on screen.
-      toastId: 'home-sample',
+      toastId: sampleId,
       type: sample.type,
       title: sample.title,
       position: 'bottom',

@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -47,6 +48,19 @@ export function Icon({
   )
 }
 
+function useIsKeyboardOpen(): boolean {
+  const [isOpen, setIsOpen] = useState(false)
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setIsOpen(true))
+    const hide = Keyboard.addListener('keyboardDidHide', () => setIsOpen(false))
+    return () => {
+      show.remove()
+      hide.remove()
+    }
+  }, [])
+  return isOpen
+}
+
 /** Full-screen container. `header` and `footer` stay in place while content scrolls. */
 export function Screen({
   children,
@@ -61,10 +75,12 @@ export function Screen({
 }) {
   const t = useTheme()
   const insets = useSafeAreaInsets()
+  const isKeyboardOpen = useIsKeyboardOpen()
   return (
     <KeyboardAvoidingView
-      // On iOS the scroll view makes room for the keyboard itself.
-      enabled={Platform.OS === 'android'}
+      // On iOS the scroll view makes room for the keyboard itself. On Android the
+      // padding can outlive the keyboard, so turn it off when that closes.
+      enabled={Platform.OS === 'android' && isKeyboardOpen}
       behavior="padding"
       style={[
         styles.screen,
