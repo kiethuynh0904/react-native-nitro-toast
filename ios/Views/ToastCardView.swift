@@ -9,6 +9,8 @@ import SwiftUI
 struct ToastCardView: View {
     @ObservedObject var toast: Toast
     var showsTitle = true
+    /// Off for cards covered by the front card of a deck, so that a tap expands the deck.
+    var hasActiveButtons = true
     /// Adds a close button when set.
     var onClose: (() -> Void)?
 
@@ -36,6 +38,8 @@ struct ToastCardView: View {
             Spacer(minLength: 0)
             ToastBadgeView(toast: toast)
             ToastActionButton(toast: toast)
+                .allowsHitTesting(hasActiveButtons)
+                .accessibilityHidden(!hasActiveButtons)
 
             if let onClose {
                 Button(action: onClose) {
@@ -48,6 +52,8 @@ struct ToastCardView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dismiss")
+                .allowsHitTesting(hasActiveButtons)
+                .accessibilityHidden(!hasActiveButtons)
             }
         }
         .padding(.vertical, 10)

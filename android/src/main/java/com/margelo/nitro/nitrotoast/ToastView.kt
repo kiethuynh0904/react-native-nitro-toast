@@ -63,6 +63,8 @@ fun toastCard(
     toast: Toast,
     showsTitle: Boolean = true,
     isPressable: Boolean = true,
+    /** Off for cards covered by the front card of a deck, so that a tap expands the deck. */
+    hasActiveButtons: Boolean = true,
     /** Adds a close button when set. */
     onClose: (() -> Unit)? = null,
 ) {
@@ -103,7 +105,7 @@ fun toastCard(
         }
 
         toastBadge(toast)
-        toastActionButton(toast, palette)
+        toastActionButton(toast, palette, isEnabled = hasActiveButtons)
 
         if (onClose != null) {
             Spacer(modifier = Modifier.width(4.dp))
@@ -115,7 +117,7 @@ fun toastCard(
                         // Larger touch area without making the card taller.
                         .requiredSize(width = 40.dp, height = 48.dp)
                         .clip(CircleShape)
-                        .clickable(role = Role.Button) { onClose() },
+                        .clickable(enabled = hasActiveButtons, role = Role.Button) { onClose() },
             ) {
                 Image(
                     imageVector = Icons.Filled.Close,
@@ -175,6 +177,7 @@ private fun toastBadge(toast: Toast) {
 private fun toastActionButton(
     toast: Toast,
     palette: ToastPalette,
+    isEnabled: Boolean,
 ) {
     val action = toast.config.action ?: return
     val shape = RoundedCornerShape(10.dp)
@@ -186,7 +189,7 @@ private fun toastActionButton(
                 .clip(shape)
                 .background(palette.actionBackground)
                 // A toast playing its exit animation no longer reacts.
-                .clickable(enabled = !toast.isRemoving, role = Role.Button) {
+                .clickable(enabled = isEnabled && !toast.isRemoving, role = Role.Button) {
                     action.onPress.invoke()
                     ToastManager.dismiss(toast.id, ToastDismissReason.ACTION)
                 }.heightIn(min = 36.dp)
