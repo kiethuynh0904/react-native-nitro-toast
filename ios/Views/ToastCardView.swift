@@ -43,7 +43,8 @@ struct ToastCardView: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(toast.soleMessageColor)
                         .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
+                        // 44 pt touch area without making the card taller.
+                        .contentShape(Rectangle().inset(by: -6))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dismiss")

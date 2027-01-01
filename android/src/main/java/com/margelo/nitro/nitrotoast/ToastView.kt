@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -45,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -110,6 +112,8 @@ fun toastCard(
                 modifier =
                     Modifier
                         .size(32.dp)
+                        // Larger touch area without making the card taller.
+                        .requiredSize(width = 40.dp, height = 48.dp)
                         .clip(CircleShape)
                         .clickable(role = Role.Button) { onClose() },
             ) {
@@ -161,7 +165,7 @@ private fun toastBadge(toast: Toast) {
     ) {
         BasicText(
             text = badge,
-            style = TextStyle(fontSize = 11.sp, color = Color.White),
+            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White),
         )
     }
 }
