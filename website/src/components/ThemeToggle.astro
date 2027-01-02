@@ -1,0 +1,56 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+---
+
+{/* Starlight's ThemeProvider reads the same `starlight-theme` key before the page paints. */}
+<theme-toggle>
+  <button type="button" aria-label="Switch between light and dark mode">
+    <Icon name="moon" class="moon" size="1.25rem" />
+    <Icon name="sun" class="sun" size="1.25rem" />
+  </button>
+</theme-toggle>
+
+<style>
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--sl-color-white);
+    cursor: pointer;
+  }
+  button:hover {
+    background: var(--sl-color-accent-low);
+  }
+  :global([data-theme='dark']) .moon,
+  :global([data-theme='light']) .sun {
+    display: none;
+  }
+</style>
+
+<script>
+  const key = 'starlight-theme'
+  const system = matchMedia('(prefers-color-scheme: light)')
+
+  system.addEventListener('change', () => {
+    if (!localStorage.getItem(key)) {
+      document.documentElement.dataset.theme = system.matches ? 'light' : 'dark'
+    }
+  })
+
+  class ThemeToggle extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('button')?.addEventListener('click', () => {
+        const root = document.documentElement
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        localStorage.setItem(key, root.dataset.theme)
+      })
+    }
+  }
+  customElements.define('theme-toggle', ThemeToggle)
+</script>

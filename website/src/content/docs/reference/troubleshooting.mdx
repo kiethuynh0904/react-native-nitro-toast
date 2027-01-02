@@ -1,0 +1,57 @@
+---
+title: Troubleshooting
+description: Fixes for common problems with react-native-nitro-toast.
+---
+
+## The app says NitroToast is not registered
+
+The app on your device was built before you added the library. Build it again with
+`npx expo run:ios` or `npx expo run:android`, or from Xcode or Android Studio. Without Expo,
+run `pod install` in the `ios` folder first. Reloading the JavaScript is not enough.
+
+The library can't run in Expo Go. Use a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/).
+
+## Toasts work in debug, but not in an Android release build
+
+Up to version 1.7.0, R8 removed a class that the library needs. Expo SDK 58 turns R8 on by
+default. Update to 1.7.1 or later, then make a new build.
+
+## Android fails when haptics is on
+
+Up to version 1.7.0, apps without Expo had to declare the `VIBRATE` permission. Update to
+1.7.1 or later. If you [removed the permission](/react-native-nitro-toast/start/installation/#the-vibrate-permission-on-android)
+yourself, don't use `haptics`.
+
+## Toasts don't react to taps on iOS 26
+
+Update to version 1.6.0 or later.
+
+## The title says "Success" and I didn't set it
+
+A toast without a `title` uses one that fits its type. Pass `title: ''` to hide it.
+
+## The title is missing in a stack
+
+Stacked toasts show only their message. Put the important words there.
+
+## My font is not used on Android
+
+Android looks for the font by file name in `assets/fonts`. For `fontFamily: 'Rubik'`, the files
+are `Rubik.ttf` and `Rubik_bold.ttf`. A file named `Rubik-Regular.ttf` is not found.
+
+## My icon is not shown
+
+`iconUri` must point to an image file on the device. A web address does not work. See
+[Use your own icon](/react-native-nitro-toast/guides/style/#use-your-own-icon).
+
+## I need JSX inside a toast
+
+Toasts are drawn by native code, so they can't hold React components. For that, use a
+JavaScript library such as
+[react-native-toast-message](https://github.com/calintamas/react-native-toast-message).
+
+## Something else
+
+[Open an issue](https://github.com/kiethuynh0904/react-native-nitro-toast/issues) with the
+versions of the library, React Native and the phone's system.

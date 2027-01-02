@@ -1,0 +1,33 @@
+---
+const { entry, sidebar } = Astro.locals.starlightRoute
+const group = sidebar.find(
+  (item) => item.type === 'group' && item.entries.some((e) => e.type === 'link' && e.isCurrent)
+)
+---
+
+{group && <p class="group">{group.label}</p>}
+<h1 id="_top">{entry.data.title}</h1>
+{entry.data.description && <p class="lead">{entry.data.description}</p>}
+
+<style>
+  .group {
+    margin-bottom: 0.25rem !important;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9375rem;
+  }
+  h1 {
+    margin-top: 0;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-h1);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .lead {
+    max-width: 40rem;
+    margin-top: 0.875rem;
+    color: var(--sl-color-gray-3);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+</style>

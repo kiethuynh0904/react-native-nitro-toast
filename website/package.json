@@ -1,0 +1,18 @@
+{
+  "name": "react-native-nitro-toast-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "node scripts/check-options.ts",
+    "build": "node scripts/check-options.ts && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource-variable/inter": "6.0.3",
+    "@fontsource-variable/jetbrains-mono": "6.0.3",
+    "astro": "7.5.8",
+    "starlight-links-validator": "0.28.1"
+  }
+}

@@ -1,0 +1,160 @@
+/* Neutral colors of the example app. The only bright colors are those of the toasts. */
+:root {
+  --sl-font: 'Inter Variable';
+  --sl-font-mono: 'JetBrains Mono Variable';
+  --sl-nav-height: 4rem;
+  --sl-sidebar-width: 17rem;
+  --sl-content-width: 43rem;
+  --sl-text-h1: 2.625rem;
+  --sl-text-h2: 1.5625rem;
+  --sl-text-h3: 1.25rem;
+  --sl-line-height: 1.65;
+
+  /* The recordings are in light mode, on this background. */
+  --toast-media: #f4f5f7;
+  --toast-well: #191c21;
+  --sl-color-white: #f3f4f6;
+  --sl-color-gray-1: #e5e7eb;
+  --sl-color-gray-2: #d5d9df;
+  --sl-color-gray-3: #a3a9b3;
+  --sl-color-gray-4: #6b7280;
+  --sl-color-gray-5: #2a2e35;
+  --sl-color-gray-6: #191c21;
+  --sl-color-black: #0e1013;
+  --sl-color-accent-low: #262a31;
+  --sl-color-accent: #6b7280;
+  --sl-color-accent-high: #f3f4f6;
+  --sl-color-text: #f3f4f6;
+  --sl-color-bg: #0e1013;
+  --sl-color-bg-nav: #0e1013;
+  --sl-color-bg-sidebar: #0e1013;
+  --sl-color-bg-inline-code: #262a31;
+  --sl-color-text-invert: #0e1013;
+  --sl-color-hairline: #2a2e35;
+  --sl-color-hairline-light: #2a2e35;
+  --sl-color-hairline-shade: #2a2e35;
+}
+
+:root[data-theme='light'] {
+  --toast-well: #f4f5f7;
+  --sl-color-white: #14171c;
+  --sl-color-gray-1: #14171c;
+  --sl-color-gray-2: #2b3038;
+  --sl-color-gray-3: #565d68;
+  --sl-color-gray-4: #6b7280;
+  --sl-color-gray-5: #e3e5e9;
+  --sl-color-gray-6: #e9ebee;
+  --sl-color-gray-7: #f4f5f7;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #e9ebee;
+  --sl-color-accent: #14171c;
+  --sl-color-accent-high: #14171c;
+  --sl-color-text: #14171c;
+  --sl-color-text-accent: #14171c;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-bg-inline-code: #e9ebee;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-hairline: #e3e5e9;
+  --sl-color-hairline-light: #e3e5e9;
+  --sl-color-hairline-shade: #e3e5e9;
+}
+
+h1,
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content code:not(:where(pre *)) {
+  border-radius: 6px;
+}
+
+/* Sidebar: the current page on a quiet background. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+}
+.sidebar-content a {
+  border-radius: 8px;
+}
+
+/* Notes use the colors of the info and warning toasts. */
+.starlight-aside {
+  border: 1px solid #c1d3f8;
+  border-radius: 12px;
+  background: #f2f6fe;
+}
+.starlight-aside--caution {
+  border-color: #f2d6a6;
+  background: #fef8ee;
+}
+.starlight-aside--note .starlight-aside__title {
+  color: #1e40af;
+}
+.starlight-aside--caution .starlight-aside__title {
+  color: #92400e;
+}
+:root[data-theme='dark'] .starlight-aside {
+  border-color: #38496a;
+  background: #1e2633;
+}
+:root[data-theme='dark'] .starlight-aside--caution {
+  border-color: #57492c;
+  background: #2c271e;
+}
+:root[data-theme='dark'] .starlight-aside--note .starlight-aside__title {
+  color: #93c5fd;
+}
+:root[data-theme='dark'] .starlight-aside--caution .starlight-aside__title {
+  color: #fcd34d;
+}
+
+.pagination-links a {
+  border-radius: 12px;
+  box-shadow: none;
+}
+.pagination-links .link-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Logo and name in the header. */
+.site-title {
+  gap: 0.625rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.site-title img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* Sidebar groups without the line on the left. */
+.sidebar-content ul ul {
+  margin-inline-start: 0;
+}
+.sidebar-content ul ul li {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+.sidebar-content summary {
+  padding-inline: 0.5rem;
+}
+.sidebar-content a:not([aria-current='page']) {
+  color: var(--sl-color-gray-3);
+}
+.sidebar-content a:not([aria-current='page']):hover {
+  color: var(--sl-color-white);
+}
+
+button.sl-menu-button,
+:root[data-theme='light'] button.sl-menu-button {
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--sl-color-white);
+}

@@ -34,7 +34,7 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: |
-          if git diff --quiet "$BASE" HEAD -- . ':(exclude)*.md' ':(exclude)docs'; then
+          if git diff --quiet "$BASE" HEAD -- . ':(exclude)*.md' ':(exclude)docs' ':(exclude)website' ':(exclude).github/workflows/docs.yml'; then
             echo "Only docs changed: skipping the native builds and UI tests."
             echo "app=false" >> "$GITHUB_OUTPUT"
           else

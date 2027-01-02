@@ -1,0 +1,83 @@
+---
+title: Installation
+description: Add the library to an Expo or React Native app.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Install
+
+<Tabs syncKey="project">
+<TabItem label="Expo">
+
+```sh
+npx expo install react-native-nitro-toast react-native-nitro-modules
+npx expo run:ios # or run:android
+```
+
+With EAS, make a new [development build](https://docs.expo.dev/develop/development-builds/introduction/)
+instead. There is no config plugin to add, and `npx expo prebuild --clean` works.
+
+:::note
+The library has native code, so it does not run in Expo Go.
+:::
+
+</TabItem>
+<TabItem label="React Native">
+
+```sh
+npm install react-native-nitro-toast react-native-nitro-modules
+cd ios && pod install
+```
+
+Then build your app again.
+
+</TabItem>
+</Tabs>
+
+You need a new build only after you install or update the library.
+
+## Requirements
+
+| | Version |
+|---|---|
+| React Native | 0.78 or later, with the **New Architecture** |
+| React | 18 or later |
+| `react-native-nitro-modules` | 0.35 or later |
+| iOS | 15.1 or later, visionOS 1.0, built with Xcode 16 or later |
+| Android | `minSdk` 23, Kotlin 2.0 or later |
+| Expo | SDK 53 or later, tested with SDK 58 |
+
+## The vibrate permission on Android
+
+The library declares the `VIBRATE` permission for its `haptics` option. Android grants it
+without asking the user. If you never use `haptics`, you can remove it:
+
+<Tabs syncKey="project">
+<TabItem label="Expo">
+
+Add it to [`android.blockedPermissions`](https://docs.expo.dev/versions/latest/config/app/#blockedpermissions)
+in `app.json`:
+
+```json
+{
+  "expo": {
+    "android": {
+      "blockedPermissions": ["android.permission.VIBRATE"]
+    }
+  }
+}
+```
+
+</TabItem>
+<TabItem label="React Native">
+
+Add this to `AndroidManifest.xml`, with
+`xmlns:tools="http://schemas.android.com/tools"` on the `manifest` tag:
+
+```xml
+<uses-permission android:name="android.permission.VIBRATE" tools:node="remove" />
+```
+
+</TabItem>
+</Tabs>

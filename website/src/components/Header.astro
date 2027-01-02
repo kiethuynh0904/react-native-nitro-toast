@@ -1,0 +1,104 @@
+---
+import Search from 'virtual:starlight/components/Search'
+import SiteTitle from 'virtual:starlight/components/SiteTitle'
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect'
+import { version } from '../../../package.json'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const links = [
+  { label: 'Guides', href: `${base}/start/installation/`, match: /\/(start|guides)\// },
+  { label: 'Reference', href: `${base}/reference/options/`, match: /\/reference\// },
+]
+const { hasSidebar } = Astro.locals.starlightRoute
+const repo = 'https://github.com/kiethuynh0904/react-native-nitro-toast'
+---
+
+<div class:list={['header', { 'has-menu': hasSidebar }]}>
+  <div class="start">
+    <SiteTitle />
+    <nav aria-label="Main">
+      {
+        links.map(({ label, href, match }) => (
+          <a href={href} class:list={{ current: match.test(Astro.url.pathname) }}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+  <div class="search"><Search /></div>
+  <div class="end">
+    <a class="version" href={`${repo}/releases`} aria-label={`Version ${version}, see all releases`}>v{version}</a>
+    <a href={repo}>GitHub</a>
+    <ThemeSelect />
+  </div>
+</div>
+
+<style>
+  .header,
+  .start,
+  .end,
+  nav {
+    display: flex;
+    align-items: center;
+  }
+  .header {
+    gap: 1rem;
+    height: 100%;
+    justify-content: space-between;
+  }
+  .start {
+    gap: 2rem;
+    min-width: 0;
+  }
+  nav {
+    gap: 1.5rem;
+  }
+  nav a,
+  .end a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a.current,
+  .end a:not(.version),
+  .end a:hover {
+    color: var(--sl-color-white);
+  }
+  nav a.current {
+    font-weight: 600;
+  }
+  .end {
+    gap: 1rem;
+  }
+  .search {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+  }
+  /* Pages with a sidebar have a menu button on phones, which holds the rest. */
+  @media (max-width: 49.99rem) {
+    .has-menu nav,
+    .has-menu .end,
+    nav a:not(:first-child),
+    .end a {
+      display: none;
+    }
+    .header,
+    .start {
+      gap: 0.75rem;
+    }
+    .search {
+      flex: none;
+    }
+    .header:not(.has-menu) .start {
+      flex: 1;
+      justify-content: space-between;
+    }
+  }
+</style>

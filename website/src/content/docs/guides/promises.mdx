@@ -1,0 +1,50 @@
+---
+title: Promises
+description: Show one toast that goes from loading to success or error.
+---
+
+import Recording from '../../../components/Recording.astro'
+
+<Recording name="promise" alt="A toast that changes from Uploading to Uploaded" maxWidth={440} />
+
+## Follow a promise
+
+```tsx
+import { showToastPromise } from 'react-native-nitro-toast'
+
+const count = await showToastPromise(
+  uploadPhotos(),
+  {
+    loading: '24 photos to your library',
+    success: (count) => `${count} photos are in your library`,
+    error: (e) => (e instanceof Error ? e.message : 'Something went wrong'),
+  },
+  {
+    position: 'top',
+    loading: { title: 'Uploading' },
+    success: { title: 'Uploaded' },
+    error: { title: 'Upload stopped' },
+  }
+)
+```
+
+The messages for `success` and `error` can be text, or a function that gets the result or
+the error.
+
+## Set options for each state
+
+Options at the top level, such as `position` above, apply to all three states. Options inside
+`loading`, `success` and `error` apply to that state only.
+
+## Handle the error
+
+`showToastPromise` returns the result of your promise, and throws again when the promise
+fails. Catch the error if your code needs to do more:
+
+```tsx
+try {
+  await showToastPromise(save(), messages, {})
+} catch (error) {
+  report(error)
+}
+```
