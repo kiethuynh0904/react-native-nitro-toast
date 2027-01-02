@@ -1,0 +1,51 @@
+---
+title: Your first toast
+description: Show a toast from anywhere in your app.
+---
+
+## Show a toast
+
+```tsx
+import { showToast } from 'react-native-nitro-toast'
+
+showToast('Your changes are live.', {
+  type: 'success',
+  title: 'Saved',
+})
+```
+
+There is no provider or component to add. Call `showToast` from a screen, a store or any
+other file.
+
+## Pick a type
+
+The type sets the icon and the colors, in light and dark mode.
+
+| Type | Use it for |
+|---|---|
+| `success` | Something worked |
+| `error` | Something failed |
+| `warning` | Something needs attention |
+| `info` | News that needs no action |
+| `loading` | Work in progress. It stays until you dismiss or update it |
+| `default` | Everything else |
+
+## Change the title
+
+Without a `title`, the toast uses one that fits its type, such as "Success". Pass your own,
+or an empty string to show only the message:
+
+```tsx
+showToast('Link copied', { type: 'success', title: '' })
+```
+
+## Choose how long it stays
+
+A toast leaves after 4 seconds. Set `duration` in milliseconds, or `0` to keep it until you
+dismiss it. People can swipe a toast away, or hold it to pause the timer.
+
+```tsx
+showToast('Check your connection.', { type: 'warning', duration: 8000 })
+```
+
+All other settings are on the [Options](/react-native-nitro-toast/reference/options/) page.

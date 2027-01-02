@@ -1,0 +1,43 @@
+---
+title: Update, dismiss and app defaults
+description: Change a toast in place, remove it from code, and set options for the whole app.
+---
+
+## Update a toast
+
+`showToast` returns an id. Pass it back as `toastId` to change the toast that is on screen.
+
+```tsx
+import { showToast } from 'react-native-nitro-toast'
+
+// Stays until you dismiss it.
+const id = showToast('Syncing', { type: 'loading' })
+
+// Replaces it in place.
+showToast('Synced', { toastId: id, type: 'success' })
+```
+
+To show a toast while a promise is running, [`showToastPromise`](/react-native-nitro-toast/guides/promises/)
+does this for you.
+
+## Dismiss a toast
+
+```tsx
+import { dismissAllToasts, dismissToast } from 'react-native-nitro-toast'
+
+dismissToast(id)
+dismissAllToasts()
+```
+
+## Set defaults for the whole app
+
+Call `configure` once, for example in the first file of your app:
+
+```tsx
+import { configure } from 'react-native-nitro-toast'
+
+configure({ position: 'top', haptics: true })
+```
+
+Options in a `showToast` call win over these. If you call `configure` again, the new options
+are added to the earlier ones.

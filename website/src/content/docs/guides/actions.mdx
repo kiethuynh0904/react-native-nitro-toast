@@ -1,0 +1,55 @@
+---
+title: Actions, taps and undo
+description: Add a button to a toast, open something on tap, and know why a toast closed.
+---
+
+import Recording from '../../../components/Recording.astro'
+
+<Recording name="undo" alt="Archiving a mail, then bringing it back with the Undo button of the toast" maxWidth={440} />
+
+## Offer an undo
+
+`action` puts a button in the toast. Tapping it runs `onPress`, then dismisses the toast.
+
+```tsx
+showToast(mail.subject, {
+  type: 'success',
+  title: 'Archived',
+  action: { label: 'Undo', onPress: () => restore(mail.id) },
+  onDismiss: (reason) => {
+    // Delete for real once Undo is no longer possible.
+    if (reason !== 'action') deleteMail(mail.id)
+  },
+})
+```
+
+## Know why it closed
+
+`onDismiss` runs once when the toast leaves the screen, with one of these reasons:
+
+| Reason | What happened |
+|---|---|
+| `'timeout'` | Its `duration` ran out |
+| `'user'` | The user swiped it away or tapped its close button |
+| `'action'` | The user tapped its action button |
+| `'programmatic'` | `dismissToast`, `dismissAllToasts` or the `maxToasts` limit removed it |
+
+Updating a toast does not count as leaving.
+
+## Open something on tap
+
+`onPress` runs when the user taps the toast. The tap does not dismiss it, so call
+`dismissToast` if you want that.
+
+```tsx
+import { dismissToast, showToast } from 'react-native-nitro-toast'
+
+const id = showToast('The keys are at the front desk', {
+  type: 'info',
+  title: 'Mira Okafor',
+  onPress: () => {
+    navigation.navigate('Inbox')
+    dismissToast(id)
+  },
+})
+```

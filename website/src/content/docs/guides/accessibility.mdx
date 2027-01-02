@@ -1,0 +1,24 @@
+---
+title: Accessibility and RTL
+description: How toasts work with screen readers and right-to-left layouts.
+---
+
+You don't need to set anything up for this.
+
+## Screen readers
+
+- VoiceOver and TalkBack read a toast aloud when it appears or changes. Focus stays where it
+  is, and an error interrupts other speech on iOS.
+- People can press a toast, use its buttons, open a stack and dismiss it with a screen reader.
+
+## More time to act
+
+Toasts with a button or `onPress` stay for at least 10 seconds while VoiceOver or Switch
+Control is on. Android uses the "Time to take action" setting of the phone.
+
+For something people must not miss, set `duration` to `0` so that the toast stays until they
+dismiss it.
+
+## Right-to-left layouts
+
+Toasts are laid out right to left when your app is, also when you use `I18nManager.forceRTL`.

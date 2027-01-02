@@ -1,0 +1,102 @@
+---
+/** A silent, looping recording from `public/media`, with a button to pause it. */
+interface Props {
+  name: string
+  /** What happens in the recording. */
+  alt: string
+  width?: number
+  height?: number
+  /** Largest width on the page, in pixels. */
+  maxWidth?: number
+  eager?: boolean
+}
+
+const { name, alt, width = 824, height = 892, maxWidth, eager = false } = Astro.props
+const src = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/media/${name}`
+---
+
+<toast-recording class="not-content">
+  <video
+    src={`${src}.mp4`}
+    poster={`${src}.webp`}
+    {width}
+    {height}
+    style={maxWidth && `max-width: ${maxWidth}px`}
+    aria-label={alt}
+    preload={eager ? 'auto' : 'none'}
+    muted
+    loop
+    playsinline></video>
+  <button type="button" aria-label="Play recording">
+    <svg class="play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+    <svg class="pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>
+  </button>
+</toast-recording>
+
+<style>
+  toast-recording {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--toast-media);
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #565d68;
+    cursor: pointer;
+  }
+  button:hover {
+    color: #14171c;
+  }
+  toast-recording:not([playing]) .pause,
+  toast-recording[playing] .play {
+    display: none;
+  }
+</style>
+
+<script>
+  /** Plays while on screen, unless the visitor paused it or asked for less motion. */
+  class ToastRecording extends HTMLElement {
+    connectedCallback() {
+      const video = this.querySelector('video')
+      const button = this.querySelector('button')
+      if (!video || !button) return
+      let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      const update = () => {
+        this.toggleAttribute('playing', !video.paused)
+        button.setAttribute('aria-label', video.paused ? 'Play recording' : 'Pause recording')
+      }
+      const play = () => video.play().catch(() => {})
+      video.addEventListener('play', update)
+      video.addEventListener('pause', update)
+      button.addEventListener('click', () => {
+        wanted = video.paused
+        if (wanted) play()
+        else video.pause()
+      })
+      new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) video.pause()
+        else if (wanted) play()
+      }).observe(video)
+    }
+  }
+  customElements.define('toast-recording', ToastRecording)
+</script>

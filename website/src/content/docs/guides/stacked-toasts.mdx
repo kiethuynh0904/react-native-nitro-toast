@@ -1,0 +1,53 @@
+---
+title: Stacked toasts
+description: Collect several toasts in one deck, so they don’t cover the screen.
+---
+
+import Recording from '../../../components/Recording.astro'
+
+<Recording name="stacked" alt="Three toasts in a deck that opens into a list when tapped, on iOS and Android" maxWidth={440} eager />
+
+Behind an open stack, iOS blurs the screen and Android dims it.
+
+## Show a stack
+
+Give each toast `presentation: 'stacked'`. The newest one sits in front. Stacked toasts show
+only their message, without a title.
+
+```tsx
+import { showToast } from 'react-native-nitro-toast'
+
+showToast('Lan asked for a review', {
+  type: 'warning',
+  presentation: 'stacked',
+})
+showToast('Version 2.4 is live', {
+  type: 'success',
+  presentation: 'stacked',
+})
+```
+
+## Open and close it
+
+Tap the deck to open it into a list. Tap outside the list to close it again.
+
+:::note
+While several toasts are in a closed deck, a tap opens the deck. It does not run `onPress`.
+:::
+
+## Limit how many stay
+
+With `maxToasts`, the oldest toast is dismissed when a new one goes past the limit. The limit
+counts all toasts on screen, not only those in the deck.
+
+```tsx
+showToast('Backup finished', {
+  presentation: 'stacked',
+  maxToasts: 3,
+})
+```
+
+## Choose where it sits
+
+The deck follows `position`, so it can sit at the top or the bottom. Toasts with another
+position or presentation are shown separately.

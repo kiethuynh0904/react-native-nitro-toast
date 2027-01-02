@@ -1,0 +1,358 @@
+---
+import { Code, Icon, TabItem, Tabs } from '@astrojs/starlight/components'
+import Recording from './Recording.astro'
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+const example = `showToast('Your changes are live.', {
+  type: 'success',
+  title: 'Saved',
+})`
+const expo = `npx expo install \\
+  react-native-nitro-toast \\
+  react-native-nitro-modules
+npx expo run:ios`
+const reactNative = `npm install \\
+  react-native-nitro-toast \\
+  react-native-nitro-modules
+cd ios && pod install`
+
+const recipes = [
+  {
+    title: 'Undo an action',
+    text: 'Put a button in the toast and know why it closed.',
+    href: 'guides/actions/',
+    recording: 'undo-card',
+    alt: 'A toast says Archived, with an Undo button',
+  },
+  {
+    title: 'Follow a promise',
+    text: 'One toast goes from loading to success or error.',
+    href: 'guides/promises/',
+    recording: 'promise-card',
+    alt: 'A toast changes from Uploading to Uploaded',
+  },
+  {
+    title: 'Stack several toasts',
+    text: 'Toasts wait in a deck that opens when tapped.',
+    href: 'guides/stacked-toasts/',
+    recording: 'stack-card',
+    alt: 'A deck of three toasts opens into a list',
+  },
+]
+const more = [
+  {
+    title: 'Colors, fonts and icons',
+    text: 'Fill the card with a color, or bring your own icon.',
+    href: 'guides/style/',
+  },
+  {
+    title: 'Update, dismiss and app defaults',
+    text: 'Change a toast in place, and set options once for the whole app.',
+    href: 'guides/update-and-dismiss/',
+  },
+  {
+    title: 'Accessibility and RTL',
+    text: 'Read aloud by VoiceOver and TalkBack, with right-to-left layouts.',
+    href: 'guides/accessibility/',
+  },
+]
+const requirements = [
+  ['React Native', '0.78 or later'],
+  ['Architecture', 'New Architecture'],
+  ['Expo', 'SDK 53 or later'],
+  ['iOS', '15.1 or later'],
+  ['Android', 'minSdk 23'],
+]
+const repo = 'https://github.com/kiethuynh0904/react-native-nitro-toast'
+---
+
+<div class="home not-content">
+  <section class="hero">
+    <div class="intro">
+      <h1 id="_top">Native toasts for React Native</h1>
+      <p class="lead">
+        Drawn with SwiftUI on iOS and Jetpack Compose on Android. Call one function from
+        anywhere, with no provider to add.
+      </p>
+      <Code code={example} lang="tsx" />
+      <Tabs syncKey="project">
+        <TabItem label="Expo"><Code code={expo} lang="sh" /></TabItem>
+        <TabItem label="React Native"><Code code={reactNative} lang="sh" /></TabItem>
+      </Tabs>
+      <div class="buttons">
+        <a class="primary" href={`${base}/start/installation/`}>Get started</a>
+        <a href={`${base}/reference/options/`}>See all options</a>
+      </div>
+    </div>
+    <div class="demo">
+      <Recording
+        name="demo"
+        alt="The example app on iOS and Android, showing toasts, undo, an upload and a stack"
+        eager
+      />
+    </div>
+  </section>
+
+  <section>
+    <h2>Start from what you need</h2>
+    <ul class="recipes">
+      {
+        recipes.map((recipe) => (
+          <li>
+            <Recording name={recipe.recording} alt={recipe.alt} width={412} height={308} />
+            <a href={`${base}/${recipe.href}`}>
+              {recipe.title}
+              <Icon name="right-arrow" size="1.125rem" />
+            </a>
+            <p>{recipe.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="split">
+    <h2>Make it yours</h2>
+    <ul class="more">
+      {
+        more.map((item) => (
+          <li>
+            <a href={`${base}/${item.href}`}>
+              <span>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </span>
+              <Icon name="right-caret" size="1.25rem" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="requirements">
+    <h2>What you need</h2>
+    <dl>
+      {
+        requirements.map(([name, value]) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <footer>
+    <span>MIT License. Made by Kiet Huynh.</span>
+    <nav aria-label="Project">
+      <a href={repo}>GitHub</a>
+      <a href="https://www.npmjs.com/package/react-native-nitro-toast">npm</a>
+      <a href={`${repo}/blob/master/CHANGELOG.md`}>Changelog</a>
+      <a href={`${repo}/blob/master/docs/ROADMAP.md`}>Roadmap</a>
+    </nav>
+  </footer>
+</div>
+
+<style>
+  .home {
+    --gap: 5.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    padding-top: 2.5rem;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  h1,
+  h2 {
+    color: var(--sl-color-white);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  h1 {
+    font-size: clamp(2.375rem, 1.5rem + 3.2vw, 3.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 2rem;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 3.5rem;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .lead {
+    max-width: 30rem;
+    color: var(--sl-color-gray-3);
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .buttons a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.375rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 12px;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .buttons a:hover {
+    border-color: var(--sl-color-gray-4);
+  }
+  .buttons .primary {
+    border-color: var(--sl-color-white);
+    background: var(--sl-color-white);
+    color: var(--sl-color-black);
+  }
+  .demo {
+    padding: 1.25rem;
+    border-radius: 24px;
+    background: var(--toast-media);
+  }
+  .recipes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+    margin-top: 1.75rem;
+  }
+  .recipes a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    color: var(--sl-color-white);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .recipes p {
+    color: var(--sl-color-gray-3);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 3.5rem;
+  }
+  .more {
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .more a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  .more strong,
+  .more strong + span {
+    display: block;
+  }
+  .more strong {
+    font-weight: 600;
+  }
+  .more strong + span {
+    color: var(--sl-color-gray-3);
+    font-size: 0.9375rem;
+  }
+  .recipes a:hover,
+  .more a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .requirements {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+  .requirements h2 {
+    font-size: 1.125rem;
+    letter-spacing: 0;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 1.25rem 0 0;
+  }
+  dt {
+    color: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  footer,
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+  }
+  footer {
+    justify-content: space-between;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-gray-3);
+    font-size: 0.875rem;
+  }
+  footer a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+  }
+  @media (max-width: 60rem) {
+    .hero,
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+  @media (max-width: 49.99rem) {
+    .home {
+      --gap: 3.5rem;
+      padding-top: 1rem;
+    }
+    h2 {
+      font-size: 1.625rem;
+    }
+    .split {
+      gap: 1rem;
+    }
+    .demo {
+      padding: 0.75rem;
+    }
+    .recipes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

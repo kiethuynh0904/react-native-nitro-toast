@@ -1,0 +1,64 @@
+---
+title: Functions
+description: Everything you can import from react-native-nitro-toast.
+---
+
+## showToast
+
+```ts
+showToast(message: string, options?: Partial<NitroToastConfig>): string
+```
+
+Shows a toast, or updates the one with the same `toastId`. Returns the id of the toast. See
+all [options](/react-native-nitro-toast/reference/options/).
+
+## showToastPromise
+
+```ts
+showToastPromise<T>(
+  promise: Promise<T> | (() => Promise<T>),
+  messages: {
+    loading: string
+    success: string | ((result: T) => string)
+    error: string | ((error: any) => string)
+  },
+  options: ToastPromiseConfig
+): Promise<T>
+```
+
+Shows a loading toast that turns into a success or error toast. Returns the result of the
+promise, and throws again when it fails.
+
+`options` takes the same options as `showToast`, except `type`, plus `loading`, `success` and
+`error` with options for one state. Pass `{}` if you need none. See the
+[guide](/react-native-nitro-toast/guides/promises/).
+
+## dismissToast
+
+```ts
+dismissToast(id: string): void
+```
+
+Dismisses the toast with this id.
+
+## dismissAllToasts
+
+```ts
+dismissAllToasts(): void
+```
+
+Dismisses every toast on screen.
+
+## configure
+
+```ts
+configure(defaults: Partial<NitroToastConfig>): void
+```
+
+Sets options for every later `showToast` call. Options in the call itself win. A `duration` set
+here does not apply to `loading` toasts, which stay until you dismiss or update them.
+
+## Types
+
+These types are exported too: `NitroToastConfig`, `AlertToastType`, `PresentationToastType`,
+`PositionToastType`, `ToastAction` and `ToastDismissReason`.

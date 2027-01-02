@@ -171,6 +171,19 @@ PRs always target `master`. No `develop` branch.
 - Singleton state via `object ToastManager`
 - Coroutines for async lifecycle management
 
+### Documentation website
+
+`website/` is an [Astro Starlight](https://starlight.astro.build) site with its own `package.json`. Every push to `master` that changes it deploys it to https://kiethuynh0904.github.io/react-native-nitro-toast/ (`.github/workflows/docs.yml`).
+
+```bash
+cd website && bun install
+bun run dev      # local preview
+bun run build    # also checks the links and that every option is documented
+```
+
+- A new option in `NitroToastConfig` must be added to `website/src/options.ts`, otherwise the build fails.
+- The site can be ahead of npm. Say "Since x.y.z" for anything that is not released yet.
+
 ### Example app
 
 The example app lives in `example/`. It must be updated whenever a change affects observable behaviour (new props, new toast type, visual changes). New features need a demo.
@@ -182,7 +195,7 @@ The example app lives in `example/`. It must be updated whenever a change affect
 Every push to a PR runs typecheck, lint, unit tests and the nitrogen check, then builds the example app and runs the Maestro flows in `example/.maestro/` on Android 14, iOS 18 and iOS 26.
 
 - The built app is cached under a hash of every tracked file except docs and tests (`.github/scripts/app-key.sh`). A change to the flows alone skips the native build.
-- Changes to `*.md` and `docs/` alone skip the native jobs.
+- Changes to `*.md`, `docs/` and `website/` alone skip the native jobs.
 - `.github/workflows/expo.yml` creates an Expo app from `expo-example/` and tests it on Android and iOS: on PRs that change the library with a fixed SDK, and every Monday with the latest one.
 - Add a new flow to `suite-light.yaml` or `suite-dark.yaml`, otherwise CI does not run it.
 
@@ -197,7 +210,7 @@ Every push to a PR runs typecheck, lint, unit tests and the nitrogen check, then
 - [ ] Both iOS and Android compile without warnings (for native changes)
 - [ ] `nitrogen/` regenerated if `nitro.json` or `.nitro.ts` changed
 - [ ] Example app updated if behaviour changed
-- [ ] README updated if public API changed
+- [ ] README and `website/` updated if public API changed
 
 ---
 

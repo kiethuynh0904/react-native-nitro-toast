@@ -1,0 +1,63 @@
+---
+title: Colors, fonts and icons
+description: Use your own colors, font and icon in a toast.
+---
+
+## Use your own color
+
+`backgroundColor` takes a hex color. By default, it gives a neutral card a light tint. Set
+`useOverlay` to `false` to fill the card with the color instead:
+
+```tsx
+showToast('Welcome to the team', {
+  backgroundColor: '#4338CA',
+  useOverlay: false,
+})
+```
+
+On a filled card, text and icon turn white or dark to stay readable. `titleColor` and
+`messageColor` change the color of the text.
+
+## Use your own font
+
+Add the font files to your app, then pass the name of the font:
+
+```tsx
+showToast('Hello from Rubik', { fontFamily: 'Rubik' })
+```
+
+iOS finds the font by its family name. Android finds it by the name of the file in
+`assets/fonts`: `Rubik.ttf`, and `Rubik_bold.ttf` for the title.
+
+## Use your own icon
+
+`iconUri` takes the path of an image file on the device. With
+[React Native Vector Icons](https://github.com/oblador/react-native-vector-icons), you can
+turn any icon into one. Install an icon set and its image package, then build your app again:
+
+```sh
+npm install \
+  @react-native-vector-icons/fontawesome6 \
+  @react-native-vector-icons/get-image
+```
+
+```tsx
+import FontAwesome6 from '@react-native-vector-icons/fontawesome6'
+import { showToast } from 'react-native-nitro-toast'
+
+const icon = FontAwesome6.getImageSourceSync('solid', 'face-smile', 20, 'white')
+
+showToast('Nice to see you again.', {
+  title: 'Hello',
+  iconUri: icon?.uri,
+  backgroundColor: '#4338CA',
+  useOverlay: false,
+})
+```
+
+The color of the icon is part of the image, so choose one that fits the card.
+
+## Keep it narrow on tablets
+
+A toast is at most 480 points wide and sits in the center of a large screen. Change this with
+`maxWidth`. It has no effect on phones narrower than that.
