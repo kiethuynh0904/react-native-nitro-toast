@@ -1,0 +1,183 @@
+name: Expo
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'ios/**'
+      - 'android/**'
+      - 'nitrogen/**'
+      - 'package.json'
+      - 'react-native.config.js'
+      - '*.podspec'
+      - 'expo-example/**'
+      - '!**/*.md'
+      - '.github/workflows/expo.yml'
+      - '.github/scripts/ui-test.sh'
+  # Every Monday, to find out when a new Expo release breaks the library.
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      template:
+        description: Tag of the Expo template, e.g. latest, next, sdk-57
+        default: latest
+
+permissions:
+  contents: read
+
+env:
+  MAESTRO_VERSION: 2.14.0
+  # Pull requests use a fixed SDK, so that a new Expo release can't fail them.
+  TEMPLATE: ${{ github.event_name == 'pull_request' && 'sdk-58' || inputs.template || 'latest' }}
+  APP_ID: com.nitrotoast.expo
+
+concurrency:
+  group: expo-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Expo on Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Use Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Use Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install library dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Create the app
+        run: expo-example/create.sh "$RUNNER_TEMP/expo/app" "$TEMPLATE"
+
+      - name: Generate the Android project
+        working-directory: ${{ runner.temp }}/expo/app
+        run: npx expo prebuild --platform android
+
+      # A release build bundles the JS, so the UI test needs no Metro server.
+      - name: Build
+        working-directory: ${{ runner.temp }}/expo/app/android
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: UI test on an emulator
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          APP_PATH: ${{ runner.temp }}/expo/app/android/app/build/outputs/apk/release/app-release.apk
+          FLOWS: ${{ github.workspace }}/expo-example/.maestro
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: bash .github/scripts/ui-test.sh android
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-expo-android
+          path: screenshots
+          if-no-files-found: ignore
+
+  ios:
+    name: Expo on iOS
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Use Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Use Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Use Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install library dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Create the app
+        run: expo-example/create.sh "$RUNNER_TEMP/expo/app" "$TEMPLATE"
+
+      # Installs the pods too.
+      - name: Generate the iOS project
+        working-directory: ${{ runner.temp }}/expo/app
+        run: npx expo prebuild --platform ios
+
+      - name: Build
+        working-directory: ${{ runner.temp }}/expo/app/ios
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          xcodebuild build \
+            -workspace ToastExpo.xcworkspace \
+            -scheme ToastExpo \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: UI test on a simulator
+        env:
+          APP_PATH: ${{ runner.temp }}/expo/app/ios/build/Build/Products/Release-iphonesimulator/ToastExpo.app
+          FLOWS: ${{ github.workspace }}/expo-example/.maestro
+        run: bash .github/scripts/ui-test.sh ios
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-expo-ios
+          path: screenshots
+          if-no-files-found: ignore

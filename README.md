@@ -19,6 +19,19 @@ with [Nitro Modules](https://nitro.margelo.com).
 
 ## Install
 
+**Expo**
+
+```sh
+npx expo install react-native-nitro-toast react-native-nitro-modules
+npx expo run:ios # or run:android
+```
+
+The library has native code, so it needs a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/). It does
+not run in Expo Go. There is no config plugin to add.
+
+**React Native without Expo**
+
 ```sh
 npm install react-native-nitro-toast react-native-nitro-modules
 cd ios && pod install
@@ -31,9 +44,9 @@ cd ios && pod install
 | `react-native-nitro-modules` | 0.35 or later |
 | iOS | 15.1 or later, visionOS 1.0 |
 | Android | `minSdk` 23 |
+| Expo | SDK 53 or later, tested with SDK 58 |
 
-Expo needs a development build. See the [installation guide](./docs/INSTALLATION.md) for
-Expo and for haptics on Android.
+More in the [installation guide](./docs/INSTALLATION.md).
 
 ## Show a toast
 
@@ -165,7 +178,7 @@ The second argument of `showToast`. Every option is optional.
 | `duration`       | `number` (MS)                | `4000`      | Auto-dismiss duration (0 for sticky/manual)       |
 | `position`       | `'top'` \| `'bottom'`        | `'bottom'`  | Toast position                             |
 | `presentation`   | `'stacked'` \| `'alert'`     | `'alert'`   | `alert`: single toast. `stacked`: queue multiple toasts. |
-| `haptics`        | `boolean`                    | `false`     | Enable haptic feedback (requires `VIBRATE` permission on Android) |
+| `haptics`        | `boolean`                    | `false`     | Enable haptic feedback |
 | `iconUri`        | `string` (URI)               | `undefined` | Custom icon image URI. |
 | `backgroundColor`| `string` (HEX)               | Varies by type | Custom background                       |
 | `titleColor`     | `string` (HEX)               | Varies by type      | Custom title color (optional)              |

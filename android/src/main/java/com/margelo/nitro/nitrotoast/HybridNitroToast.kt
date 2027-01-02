@@ -1,8 +1,13 @@
 package com.margelo.nitro.nitrotoast
 
 import android.util.Log
+import androidx.annotation.Keep
+import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.NitroModules
 
+// Only C++ creates this class, by name, so R8 would remove it as unused.
+@Keep
+@DoNotStrip
 class HybridNitroToast : HybridNitroToastSpec() {
     override val memorySize: Long
         get() = 0L

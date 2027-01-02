@@ -1,0 +1,16 @@
+# Checks that the library loads in an Expo app and that toasts reach the screen.
+# The details are tested in the React Native example.
+appId: ${APP_ID}
+---
+- launchApp
+- tapOn: (?i)Show a toast
+- assertVisible: .*Your changes are live.*
+- takeScreenshot: expo-1-toast
+- extendedWaitUntil:
+    notVisible: .*Your changes are live.*
+    timeout: 20000
+- tapOn: (?i)Follow a promise
+- extendedWaitUntil:
+    visible: .*Photos sent.*
+    timeout: 20000
+- takeScreenshot: expo-2-promise
