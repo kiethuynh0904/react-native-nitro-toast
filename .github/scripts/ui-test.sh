@@ -49,6 +49,10 @@ esac
 finish() {
   status=$?
   if [ "$status" -ne 0 ]; then
+    if [ "$platform" = android ]; then
+      echo "Crashes since the emulator started:"
+      adb logcat -d -b crash | tail -60 || true
+    fi
     echo "Elements on screen when the flow failed:"
     maestro hierarchy | jq -c '.. | objects | .attributes? // empty | {text, accessibilityText, bounds} | select(.text != "" or .accessibilityText != "")' || true
   fi
