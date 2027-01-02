@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/react-native-nitro-toast)](https://www.npmjs.com/package/react-native-nitro-toast)
 [![downloads](https://img.shields.io/npm/dm/react-native-nitro-toast)](https://www.npmjs.com/package/react-native-nitro-toast)
 [![license](https://img.shields.io/npm/l/react-native-nitro-toast)](./LICENSE)
+[![sponsor](https://img.shields.io/badge/sponsor-GitHub-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/kiethuynh0904)
 
 Native toasts for React Native. SwiftUI on iOS, Jetpack Compose on Android, connected
 with [Nitro Modules](https://nitro.margelo.com).
