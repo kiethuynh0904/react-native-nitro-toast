@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 
 {
   git ls-files -s -- . ':(exclude)*.md' ':(exclude)docs' ':(exclude).github' \
-    ':(exclude)__tests__' ':(exclude)example/__tests__' ':(exclude)example/.maestro'
+    ':(exclude)__tests__' ':(exclude)example/__tests__' ':(exclude)example/.maestro' ':(exclude)expo-example'
   git ls-files -s -- .github/workflows/ci.yml
   # The SDK the app is built with; runner images update it.
   if [ "$(uname)" = Darwin ]; then xcodebuild -version; fi

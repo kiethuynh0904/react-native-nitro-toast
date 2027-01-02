@@ -183,6 +183,7 @@ Every push to a PR runs typecheck, lint, unit tests and the nitrogen check, then
 
 - The built app is cached under a hash of every tracked file except docs and tests (`.github/scripts/app-key.sh`). A change to the flows alone skips the native build.
 - Changes to `*.md` and `docs/` alone skip the native jobs.
+- `.github/workflows/expo.yml` creates an Expo app from `expo-example/` and tests it on Android and iOS: on PRs that change the library with a fixed SDK, and every Monday with the latest one.
 - Add a new flow to `suite-light.yaml` or `suite-dark.yaml`, otherwise CI does not run it.
 
 ---
