@@ -147,6 +147,11 @@ JavaScript library such as
 welcome. See the [roadmap](./docs/ROADMAP.md) for what is next, and the
 [changelog](./CHANGELOG.md) for what changed.
 
+## Support the project
+
+If this library saves you time, you can
+[sponsor its development on GitHub](https://github.com/sponsors/kiethuynh0904).
+
 ## License
 
 [MIT](./LICENSE). Made by [Kiet Huynh](https://github.com/kiethuynh0904).

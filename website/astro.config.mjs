@@ -23,6 +23,11 @@ export default defineConfig({
           label: 'GitHub',
           href: 'https://github.com/kiethuynh0904/react-native-nitro-toast',
         },
+        {
+          icon: 'heart',
+          label: 'Sponsor',
+          href: 'https://github.com/sponsors/kiethuynh0904',
+        },
       ],
       editLink: {
         baseUrl:
