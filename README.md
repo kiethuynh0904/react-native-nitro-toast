@@ -7,6 +7,8 @@
 Native toasts for React Native. SwiftUI on iOS, Jetpack Compose on Android, connected
 with [Nitro Modules](https://nitro.margelo.com).
 
+**[Read the documentation](https://kiethuynh0904.github.io/react-native-nitro-toast/)**
+
 ![The example app on iOS and Android: toast types, undo, a new mail, an upload and a stack of toasts](./docs/demo.gif)
 
 - **Six types**, with colors for light and dark mode
@@ -46,7 +48,7 @@ cd ios && pod install
 | Android | `minSdk` 23 |
 | Expo | SDK 53 or later, tested with SDK 58 |
 
-More in the [installation guide](./docs/INSTALLATION.md).
+More in the [installation guide](https://kiethuynh0904.github.io/react-native-nitro-toast/start/installation/).
 
 ## Show a toast
 
@@ -58,7 +60,7 @@ showToast('Your changes are live.', { type: 'success', title: 'Saved' })
 
 There is no provider or component to add. Call `showToast` from anywhere.
 
-## Recipes
+## Examples
 
 ### Undo
 
@@ -99,7 +101,8 @@ await showToastPromise(
 )
 ```
 
-It returns the result of your promise, and throws again when the promise fails.
+It returns the result of your promise, and throws again when the promise fails. More in the
+[promise guide](https://kiethuynh0904.github.io/react-native-nitro-toast/guides/promises/).
 
 ### Stack several toasts
 
@@ -111,86 +114,20 @@ showToast('Version 2.4 is live', { type: 'success', presentation: 'stacked' })
 ```
 
 Behind an open stack, iOS blurs the screen and Android dims it. More in the
-[stack guide](./docs/stacked.md).
+[stack guide](https://kiethuynh0904.github.io/react-native-nitro-toast/guides/stacked-toasts/).
 
-### Open something on tap
+## Documentation
 
-```tsx
-const id = showToast('The keys are at the front desk', {
-  type: 'info',
-  title: 'Mira Okafor',
-  onPress: () => {
-    navigation.navigate('Inbox')
-    dismissToast(id)
-  },
-})
-```
-
-### Update or dismiss a toast
-
-```tsx
-const id = showToast('Syncing', { type: 'loading' }) // stays until you dismiss it
-
-showToast('Synced', { toastId: id, type: 'success' }) // replaces it in place
-dismissToast(id)
-dismissAllToasts()
-```
-
-### Use your own colors
-
-```tsx
-showToast('Welcome to the team', {
-  backgroundColor: '#4338CA',
-  useOverlay: false, // fill the card; text and icon turn white or dark to stay readable
-})
-```
-
-For your own icon, see the [icon guide](./docs/CUSTOM_ICON.md).
-
-### Set defaults for the whole app
-
-```tsx
-import { configure } from 'react-native-nitro-toast'
-
-configure({ position: 'top', haptics: true })
-```
-
-Options in a `showToast` call win over these.
-
-## Accessibility
-
-- VoiceOver and TalkBack read a toast aloud when it appears or changes. Focus stays where
-  it is, and an error interrupts other speech on iOS.
-- People can press a toast, use its buttons, open a stack and dismiss it with a screen reader.
-- Toasts with a button or `onPress` stay for at least 10 seconds while VoiceOver or Switch
-  Control is on. Android uses the "Time to take action" setting of the phone.
-- Toasts are laid out right to left when the app is, `I18nManager.forceRTL` included.
-
-## Options
-
-The second argument of `showToast`. Every option is optional.
-
-| Prop             | Type                         | Default     | Description                                |
-|------------------|------------------------------|-------------|--------------------------------------------|
-| `type`           | `success`, `error`, `info`, `warning`, `default`, `loading` | `'default'` | Predefined visual styles, including loading indicator |
-| `title`          | `string`                     | `null`      | Optional title. Pass empty string `""` to hide title completely |
-| `fontFamily`     | `string`                     | `null`      | Font family, e.g. `Rubik`. On Android it is the file name in `assets/fonts`: `Rubik.ttf`, plus `Rubik_bold.ttf` for the title. |
-| `duration`       | `number` (MS)                | `4000`      | Auto-dismiss duration (0 for sticky/manual)       |
-| `position`       | `'top'` \| `'bottom'`        | `'bottom'`  | Toast position                             |
-| `presentation`   | `'stacked'` \| `'alert'`     | `'alert'`   | `alert`: single toast. `stacked`: queue multiple toasts. |
-| `haptics`        | `boolean`                    | `false`     | Enable haptic feedback |
-| `iconUri`        | `string` (URI)               | `undefined` | Custom icon image URI. |
-| `backgroundColor`| `string` (HEX)               | Varies by type | Custom background                       |
-| `titleColor`     | `string` (HEX)               | Varies by type      | Custom title color (optional)              |
-| `messageColor`   | `string` (HEX)               | Varies by type      | Custom message color (optional)            |
-| `useOverlay`     | `boolean`                    | `true`      | `true`: a neutral card with a light tint of the toast color. `false`: the card is filled with the color, and text and icon turn dark or white to stay readable. |
-| `maxWidth`       | `number` (pt/dp)             | `480`       | Max toast width; caps + centers on large screens (iPad/tablet), no-op on phones |
-| `maxToasts`      | `number`                     | unlimited   | Max toasts kept on screen; the oldest is dismissed past the limit |
-| `offset`         | `number` (pt/dp)             | `0`         | Extra distance from the edge on the `position` side (added to the safe-area inset) |
-| `onPress`        | `() => void`                 | `undefined` | Runs when the user taps the toast body. The tap does not dismiss the toast. In a collapsed `stacked` deck with several toasts, a tap expands the deck instead. |
-| `action`         | `{ label: string, onPress: () => void }` | `undefined` | A button inside the toast, e.g. "Undo". Tapping it runs `onPress`, then dismisses the toast. |
-| `onDismiss`      | `(reason) => void`           | `undefined` | Runs once when the toast leaves the screen. `reason` is `'timeout'`, `'user'`, `'action'` or `'programmatic'`. |
-| `toastId`        | `string`                     | generated   | Id of the toast. Showing a toast with the id of one on screen updates that toast. |
+| | |
+|---|---|
+| [Your first toast](https://kiethuynh0904.github.io/react-native-nitro-toast/start/first-toast/) | Types, titles, duration and position |
+| [Buttons and taps](https://kiethuynh0904.github.io/react-native-nitro-toast/guides/actions/) | `action`, `onPress` and `onDismiss` |
+| [Update and dismiss](https://kiethuynh0904.github.io/react-native-nitro-toast/guides/update-and-dismiss/) | Change a toast in place, or close it from code |
+| [Style](https://kiethuynh0904.github.io/react-native-nitro-toast/guides/style/) | Colors, icon, font, and defaults for the whole app |
+| [Accessibility](https://kiethuynh0904.github.io/react-native-nitro-toast/guides/accessibility/) | Screen readers, timing and right-to-left layouts |
+| [Options](https://kiethuynh0904.github.io/react-native-nitro-toast/reference/options/) | Every option with its type and default |
+| [Functions](https://kiethuynh0904.github.io/react-native-nitro-toast/reference/functions/) | Everything the library exports |
+| [Troubleshooting](https://kiethuynh0904.github.io/react-native-nitro-toast/reference/troubleshooting/) | Common problems and their fixes |
 
 ## Example app
 
