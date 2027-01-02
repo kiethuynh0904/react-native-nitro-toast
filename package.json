@@ -55,6 +55,7 @@
   },
   "author": "Kiet Huynh <kiethuynh0904@gmail.com> (https://github.com/kiethuynh0904)",
   "license": "MIT",
+  "funding": "https://github.com/sponsors/kiethuynh0904",
   "engines": {
     "node": ">=18"
   },
