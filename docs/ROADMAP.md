@@ -20,6 +20,7 @@ direction, not a commitment — order and timing may change. Have a request? Ple
   on screen together, and stacked decks can sit at the top.
 - **Android stacked mode** — the tap-to-expand deck, like iOS.
 - **Tablet layouts**, `dismissAllToasts()`, `configure()`, `maxToasts` and `offset`.
+- A **[documentation website](https://kiethuynh0904.github.io/react-native-nitro-toast/)**.
 
 ## 🚧 Coming soon
 
@@ -28,9 +29,6 @@ direction, not a commitment — order and timing may change. Have a request? Ple
 
 **Polish**
 - Configurable enter/exit **animations**.
-
-**Docs**
-- A dedicated **documentation website**.
 
 ---
 

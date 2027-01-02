@@ -61,7 +61,7 @@
   "bugs": {
     "url": "https://github.com/kiethuynh0904/react-native-nitro-toast/issues"
   },
-  "homepage": "https://github.com/kiethuynh0904/react-native-nitro-toast#readme",
+  "homepage": "https://kiethuynh0904.github.io/react-native-nitro-toast/",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },
